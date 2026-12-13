@@ -1,68 +1,959 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portail IA</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network &amp; CCTV Monitor</title>
 <style>
-:root{--bg:#f3f4f6;--c:#fff;--t:#111827;--m:#6b7280;--b:#e5e7eb;--a:#2563eb;--ok:#16a34a;--ko:#dc2626}
-@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--m:#94a3b8;--b:#334155}}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--t)}
-.hide{display:none!important}button,input,select,textarea{font:inherit;padding:8px 12px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)}
-button{cursor:pointer}button.p{background:var(--a);color:#fff;border:0}
-#login{max-width:340px;margin:12vh auto;background:var(--c);padding:24px;border-radius:12px;border:1px solid var(--b)}
-#login input{width:100%;margin:6px 0}#err,#aerr{color:var(--ko);min-height:20px;font-size:13px}
-header{display:flex;gap:8px;align-items:center;padding:10px 20px;background:var(--c);border-bottom:1px solid var(--b);flex-wrap:wrap}
-header b{margin-right:auto}main{max-width:900px;margin:16px auto;padding:0 16px}
-.tab.on{background:var(--a);color:#fff;border-color:var(--a)}
-#log{height:55vh;overflow:auto;background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
-.me{align-self:flex-end;background:var(--a);color:#fff}.bot{align-self:flex-start;background:var(--bg)}
-#bar{display:flex;gap:8px;margin-top:10px}#bar textarea{flex:1;resize:none}
-.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--b)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.s{color:var(--m);font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row input,.row select{flex:1;min-width:130px}
-</style></head><body>
-<div id="login"><h2>Connexion</h2>
-<input id="u" placeholder="Identifiant" autocomplete="username">
-<input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password">
-<div id="err"></div><button class="p" style="width:100%" onclick="login()">Se connecter</button></div>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#0e1626; --line:#1e2a44;
+  --text:#e6ecf7; --muted:#8fa0bd; --accent:#3b82f6;
+  --green:#22c55e; --orange:#f59e0b; --red:#ef4444; --gray:#64748b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0;font-weight:600}
+header .sub{color:var(--muted);font-size:12px}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:4px 12px;font-size:12px;color:var(--muted)}
+.badge b{color:var(--text)}
+nav{display:flex;gap:6px;margin:14px 0 18px;flex-wrap:wrap;align-items:center}
+nav button{background:var(--panel);border:1px solid var(--line);color:var(--text);
+  padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+nav .spacer{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .num{font-size:26px;font-weight:700;margin-top:2px}
+.card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.card.green .num{color:var(--green)} .card.red .num{color:var(--red)}
+.card.orange .num{color:var(--orange)} .card.blue .num{color:var(--accent)}
+.hddline{font-size:11px;color:var(--muted);margin-top:6px}
+.hddline b{color:var(--text)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+.panel h2{margin:0 0 12px;font-size:15px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;align-items:start}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{color:var(--muted);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid rgba(30,42,68,.55);white-space:nowrap;vertical-align:middle}
+tr.clickable{cursor:pointer}
+tr:hover td{background:rgba(59,130,246,.06)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;
+  background:var(--gray);box-shadow:0 0 0 3px rgba(100,116,139,.2)}
+.dot.green{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.dot.red{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.18)}
+.dot.orange{background:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.dot.pulse.red{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;margin-right:4px;border:1px solid var(--line)}
+.chip.green{color:var(--green);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
+.chip.orange{color:var(--orange);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
+.chip.red{color:var(--red);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
+.chip.gray{color:var(--gray);border-color:var(--line);background:rgba(100,116,139,.1)}
+.chip.blue{color:var(--accent);border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.08)}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px}
+.btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:transparent;border:1px solid rgba(239,68,68,.5);color:var(--red)}
+.btn.small{padding:4px 10px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:default}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar .spacer{flex:1}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:8px;padding:8px 10px;font-size:13px;min-width:0}
+input:focus,select:focus{outline:1px solid var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.alertitem{display:flex;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:8px;
+  border-left:3px solid var(--gray);background:var(--panel2);font-size:13px}
+.alertitem.critical{border-left-color:var(--red)}
+.alertitem.warning{border-left-color:var(--orange)}
+.alertitem .time{color:var(--muted);font-size:11px;white-space:nowrap}
+.alertitem .msg{flex:1}
+.evt{font-size:13px;padding:7px 10px;border-bottom:1px solid rgba(30,42,68,.5);display:flex;gap:10px;flex-wrap:wrap}
+.evt .time{color:var(--muted);font-size:11px;white-space:nowrap}
+.evt .tag{font-size:11px;align-self:center}
+.empty{color:var(--muted);text-align:center;padding:24px;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(4,8,18,.7);display:none;align-items:flex-start;
+  justify-content:center;overflow-y:auto;z-index:50;padding:40px 12px}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:760px;padding:20px}
+.modalbox h3{margin:0 0 14px;font-size:16px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+input[type=checkbox]{width:auto;transform:translateY(2px)}
+.checkline{font-size:13px;color:var(--text);margin-top:10px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.pbar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:10px 0}
+.pbar>div{height:100%;background:var(--accent);width:0%;transition:width .4s}
+.muted{color:var(--muted)}
+.capline{padding:6px 10px;border-radius:8px;background:var(--panel2);margin-bottom:6px;font-size:13px}
+.capline.unsup{color:var(--gray)}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;font-size:13px}
+.kv .k{color:var(--muted)}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;
+  font:12px ui-monospace,Consolas,monospace;word-break:break-all}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 18px;
+  font-size:13px;z-index:99;max-width:90vw}
+.toast.err{border-color:rgba(239,68,68,.6)}
+.toast.ok{border-color:rgba(34,197,94,.6)}
+/* login overlay */
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200}
+#loginbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px}
+#loginbox h1{font-size:18px;margin:0 0 16px}
+@media (max-width:760px){
+  .grid2{grid-template-columns:1fr}
+  .frow,.frow3{grid-template-columns:1fr}
+  td,th{padding:6px 7px}
+}
+</style>
+</head>
+<body>
 
-<div id="app" class="hide">
-<header><b>Portail IA</b><span class="s" id="who"></span>
-<button class="tab on" data-t="chat">Assistant (n8n)</button><a id="lc" target="_blank" rel="noopener"><button>Ouvrir LibreChat ↗</button></a>
-<button class="tab hide" id="tadm" data-t="adm">Administration</button><button onclick="logout()">Déconnexion</button></header>
-<main>
-<section id="chat"><div id="log"></div>
-<div id="bar"><textarea id="msg" rows="2" placeholder="Votre message… (Entrée pour envoyer)"></textarea><button class="p" onclick="send()">Envoyer</button></div></section>
-<section id="adm" class="hide">
-<div class="card"><b>État des services</b> <button onclick="status()">Actualiser</button><div id="st" class="s">…</div></div>
-<div class="card"><b>Utilisateurs</b><table id="ut"></table>
-<div class="row"><input id="nu" placeholder="Identifiant"><input id="np" type="password" placeholder="Mot de passe (10+)"><select id="nr"><option value="user">user</option><option value="admin">admin</option></select></div>
-<div class="row"><input id="ne" placeholder="Email (LibreChat, optionnel)"><label class="s"><input id="nl" type="checkbox" style="padding:0"> Créer aussi dans LibreChat</label><button class="p" onclick="addUser()">Ajouter</button></div>
-<div id="aerr"></div></div></section>
-</main></div>
+<!-- login overlay -->
+<div id="login">
+  <div id="loginbox">
+    <h1>&#128269; Network &amp; CCTV Monitor</h1>
+    <label>Username</label>
+    <input id="login_user" style="width:100%" autocomplete="username">
+    <label>Password</label>
+    <input id="login_pass" type="password" style="width:100%" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="login_err" style="color:var(--red);font-size:12px;margin-top:8px;min-height:16px"></div>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="doLogin()">Sign in</button>
+    <div class="muted" style="font-size:11px;margin-top:12px">
+      Roles: <b>admin</b> = full management &amp; settings · <b>user</b> = read-only dashboard &amp; events
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <header>
+    <div style="flex:1">
+      <h1>&#128269; Network &amp; CCTV Monitor</h1>
+      <div class="sub">Network, DVR / NVR &amp; camera health — n8n + LibreChat connected</div>
+    </div>
+    <span class="badge"><span id="livedot" style="width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--gray);margin-right:5px"></span><span id="livecheck">starting...</span></span>
+    <span class="badge" id="whoami">?</span>
+    <button class="btn small secondary" onclick="doLogout()">Sign out</button>
+  </header>
+
+  <nav>
+    <button data-tab="dash" class="active">Dashboard</button>
+    <button data-tab="devices">Devices</button>
+    <button data-tab="events">Events &amp; History</button>
+    <button data-tab="users" id="nav-users" style="display:none">Users</button>
+    <button data-tab="settings" id="nav-settings" style="display:none">Settings</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dash">
+    <div class="cards" id="cards"></div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Active alerts</h2>
+        <div id="alerts"><div class="empty">No active alerts</div></div>
+      </div>
+      <div class="panel">
+        <h2>Devices</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr>
+            <th>Status</th><th>Device</th><th>IP</th><th>Type</th>
+            <th>Latency</th><th>Loss</th><th>Location</th><th>Checks</th>
+          </tr></thead>
+          <tbody id="devrows"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVICES -->
+  <section id="tab-devices" style="display:none">
+    <div class="panel">
+      <div class="toolbar">
+        <button class="btn" id="btn-adddev" onclick="openAddModal()">+ Add device</button>
+        <button class="btn secondary" id="btn-scan" onclick="openScanModal()">Scan network</button>
+        <span class="spacer"></span>
+        <span class="muted" id="devcount"></span>
+      </div>
+      <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>IP</th><th>Type</th><th>Brand</th><th>Location</th>
+          <th>Client</th><th>Interval</th><th>Status</th><th id="th-actions">Actions</th>
+        </tr></thead>
+        <tbody id="mgrrows"></tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="tab-events" style="display:none">
+    <div class="panel">
+      <div class="toolbar">
+        <select id="f_sev" onchange="loadEvents()">
+          <option value="">All severities</option>
+          <option value="critical">Critical</option>
+          <option value="warning">Warning</option>
+          <option value="info">Info</option>
+        </select>
+        <select id="f_cat" onchange="loadEvents()">
+          <option value="">All categories</option>
+          <option value="device_offline">Device offline</option>
+          <option value="device_online">Device online</option>
+          <option value="hdd">HDD</option>
+          <option value="camera">Camera</option>
+          <option value="recording">Recording</option>
+          <option value="dvr_unreachable">DVR unreachable</option>
+          <option value="resolved">Resolved</option>
+          <option value="system">System</option>
+        </select>
+        <input id="f_search" placeholder="Search messages..." oninput="loadEvents()">
+        <span class="spacer"></span>
+        <a class="btn secondary" id="csvlink" href="/api/events.csv">Export CSV</a>
+        <button class="btn danger" id="btn-clearev" onclick="clearEvents()">Clear history</button>
+      </div>
+      <div id="events" class="tblwrap"><div class="empty">Loading...</div></div>
+    </div>
+  </section>
+
+  <!-- USERS (admin) -->
+  <section id="tab-users" style="display:none">
+    <div class="panel">
+      <div class="toolbar">
+        <button class="btn" onclick="openUserModal()">+ Add user</button>
+        <span class="spacer"></span>
+        <span class="muted">admin = manage devices/settings/users · user = read-only view</span>
+      </div>
+      <div class="tblwrap">
+      <table>
+        <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="userrows"></tbody>
+      </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>My account — change password</h2>
+      <div class="frow">
+        <div><label>Current password</label><input type="password" id="pw_cur"></div>
+        <div><label>New password (min 6 chars)</label><input type="password" id="pw_new"></div>
+      </div>
+      <button class="btn" style="margin-top:12px" onclick="changeMyPassword()">Change password</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS (admin) -->
+  <section id="tab-settings" style="display:none">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Monitoring</h2>
+        <div class="frow">
+          <div><label>Default ping interval (s)</label><input type="number" id="s_interval"></div>
+          <div><label>DVR/NVR detail interval (s)</label><input type="number" id="s_dvrint"></div>
+        </div>
+        <div class="frow3">
+          <div><label>HDD warning at (%)</label><input type="number" id="s_hddwarn"></div>
+          <div><label>HDD critical at (%)</label><input type="number" id="s_hddcrit"></div>
+          <div><label>Re-alert after (min)</label><input type="number" id="s_renotify"></div>
+        </div>
+        <div class="frow">
+          <div><label>Failed pings before OFFLINE</label><input type="number" id="s_offthresh"></div>
+          <div><label>Successful pings before ONLINE</label><input type="number" id="s_onthresh"></div>
+        </div>
+        <div><label>History retention (days)</label><input type="number" id="s_retention" style="width:100%"></div>
+        <div class="mfoot" style="justify-content:flex-start">
+          <button class="btn" onclick="saveSettings()">Save monitoring settings</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Notifications — n8n webhook</h2>
+        <div class="checkline"><label style="display:inline"><input type="checkbox" id="n_n8n"> Send every alert to my n8n webhook</label></div>
+        <label>Webhook URL (n8n Webhook node, POST)</label>
+        <input id="n_url" style="width:100%" placeholder="https://n8n.example.com/webhook/cctv-alerts">
+        <label>Optional token header (X-Webhook-Token)</label>
+        <input id="n_token" style="width:100%" placeholder="secret-token">
+        <label>Notify me from severity</label>
+        <select id="n_minsev">
+          <option value="info">Info (every event, incl. back-online)</option>
+          <option value="warning">Warning and critical</option>
+          <option value="critical">Critical only</option>
+        </select>
+        <div class="mfoot" style="justify-content:space-between">
+          <button class="btn" onclick="saveNotify()">Save notification settings</button>
+          <button class="btn secondary" onclick="testNotify()">Send test alert</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:10px">
+          Email, Telegram, Slack... are handled by your n8n workflow (it receives JSON: severity, message, summary).
+        </div>
+      </div>
+
+      <div class="panel" style="grid-column:1/-1">
+        <h2>Integrations — n8n &amp; LibreChat</h2>
+        <div class="kv" style="margin-bottom:14px">
+          <div class="k">Inbound API key</div><div><code id="apikey">...</code></div>
+          <div class="k">Header to use</div><div><code>X-API-Key: &lt;your key&gt;</code> (or <code>Authorization: Bearer &lt;key&gt;</code>)</div>
+        </div>
+        <p style="font-size:13px" class="muted">
+          <b>n8n</b>: use an HTTP Request node on <code>/api/external/status</code> or <code>/api/external/events</code> with the header above.
+          Outbound alerts are pushed to your n8n webhook automatically.<br>
+          <b>LibreChat</b>: add an Agent Action with the OpenAPI spec
+          <a href="/api/external/openapi.json" target="_blank">/api/external/openapi.json</a>
+          and the same API key — the assistant can then answer questions like "which devices are offline?".
+        </p>
+        <div class="toolbar">
+          <button class="btn secondary" onclick="copyApiKey()">Copy API key</button>
+          <a class="btn secondary" href="/api/external/openapi.json" target="_blank">Open OpenAPI spec</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DEVICE MODAL -->
+<div class="modal" id="devmodal">
+  <div class="modalbox">
+    <h3 id="devmodaltitle">Add device</h3>
+    <div class="frow">
+      <div><label>Name *</label><input id="d_name" placeholder="Office NVR"></div>
+      <div><label>IP address *</label><input id="d_ip" placeholder="192.168.1.10"></div>
+    </div>
+    <div class="frow">
+      <div><label>Type</label>
+        <select id="d_type">
+          <option value="generic">Network device / PC</option>
+          <option value="camera">IP camera</option>
+          <option value="dvr">DVR</option>
+          <option value="nvr">NVR</option>
+          <option value="server">Server</option>
+        </select></div>
+      <div><label>Brand / API</label>
+        <select id="d_brand">
+          <option value="auto">Auto-detect (Hikvision / Dahua / ONVIF)</option>
+          <option value="hikvision">Hikvision (ISAPI)</option>
+          <option value="dahua">Dahua (HTTP CGI)</option>
+          <option value="onvif">ONVIF</option>
+        </select></div>
+    </div>
+    <div class="frow">
+      <div><label>HTTP port (ISAPI/CGI)</label><input type="number" id="d_httpport" placeholder="80"></div>
+      <div><label>Location</label><input id="d_loc" placeholder="Main office"></div>
+    </div>
+    <div class="frow">
+      <div><label>Client</label><input id="d_client" placeholder="Acme Ltd"></div>
+      <div><label>Ping interval (s, blank = default)</label><input type="number" id="d_interval"></div>
+    </div>
+    <div class="frow">
+      <div><label>DVR detail interval (s, blank = default)</label><input type="number" id="d_dvrint"></div>
+      <div><label>Extra TCP ports (comma sep.)</label><input id="d_tcpports" placeholder="80,554,8000"></div>
+    </div>
+    <div class="frow">
+      <div><label>Username (DVR/API)</label><input id="d_user" placeholder="admin"></div>
+      <div><label>Password (leave blank to keep)</label><input type="password" id="d_pass"></div>
+    </div>
+    <div class="checkline"><label style="display:inline"><input type="checkbox" id="d_alertoff" checked> Alert when this device goes offline</label></div>
+    <div class="mfoot">
+      <button class="btn secondary" onclick="closeModal('devmodal')">Cancel</button>
+      <button class="btn" onclick="saveDevice()">Save device</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCAN MODAL -->
+<div class="modal" id="scanmodal">
+  <div class="modalbox">
+    <h3>Scan local network</h3>
+    <div class="muted" style="margin-bottom:10px">Pings every address of your local /24 subnet and reads the ARP table for MAC addresses. Only real replies are shown.</div>
+    <div class="pbar"><div id="scanbar"></div></div>
+    <div class="muted" id="scanstatus">Idle</div>
+    <div class="tblwrap" id="scanresults" style="max-height:300px;overflow-y:auto;margin-top:10px"></div>
+    <div class="mfoot">
+      <button class="btn secondary" onclick="closeModal('scanmodal')">Close</button>
+      <button class="btn" onclick="startScan()">Start scan</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal" id="detailmodal">
+  <div class="modalbox">
+    <h3 id="detailtitle"></h3>
+    <div id="detailbody"></div>
+    <div class="mfoot">
+      <button class="btn secondary" onclick="closeModal('detailmodal')">Close</button>
+      <button class="btn" id="btn-checknow" onclick="checkNow()">Check now</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal" id="usermodal">
+  <div class="modalbox" style="max-width:460px">
+    <h3>Add user</h3>
+    <label>Username</label><input id="u_name" style="width:100%">
+    <label>Password (min 6 chars)</label><input type="password" id="u_pass" style="width:100%">
+    <label>Role</label>
+    <select id="u_role" style="width:100%">
+      <option value="user">user — read-only dashboard &amp; events</option>
+      <option value="admin">admin — full management</option>
+    </select>
+    <div class="checkline"><label style="display:inline"><input type="checkbox" id="u_mustchange" checked> Ask to change password at next login</label></div>
+    <div class="mfoot">
+      <button class="btn secondary" onclick="closeModal('usermodal')">Cancel</button>
+      <button class="btn" onclick="saveUser()">Create user</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
 <script>
-const $=id=>document.getElementById(id),sid=crypto.randomUUID();
-const api=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'portail'},body:b?JSON.stringify(b):undefined});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j};
-function show(me){$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=me.username+' ('+me.role+')';
- if(me.librechatUrl)$('lc').href=me.librechatUrl;else $('lc').classList.add('hide');
- if(me.role==='admin'){$('tadm').classList.remove('hide');status();users()}}
-async function login(){try{show(await api('/api/login','POST',{username:$('u').value,password:$('p').value}))}catch(e){$('err').textContent=e.message}}
-async function logout(){await api('/api/logout','POST');location.reload()}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
- ['chat','adm'].forEach(s=>$(s).classList.toggle('hide',s!==b.dataset.t))});
-function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
-async function send(){const t=$('msg').value.trim();if(!t)return;$('msg').value='';add(t,'me');const w=add('…','bot');
- try{w.textContent=(await api('/api/chat','POST',{message:t,sessionId:sid})).reply}catch(e){w.textContent='⚠ '+e.message}}
-$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-$('p').addEventListener('keydown',e=>e.key==='Enter'&&login());
-const dot=(ok,cfg)=>`<span class=dot style="background:${!cfg?'#9ca3af':ok?'var(--ok)':'var(--ko)'}"></span>`;
-async function status(){try{const s=await api('/api/status');const L=(n,x)=>`<div>${dot(x.ok,x.configured)}${n} : ${!x.configured?'non configuré':x.ok?'OK':'injoignable '+(x.detail||'')}</div>`;
- $('st').innerHTML=L('n8n',s.n8n)+L('LibreChat',s.librechat)+(s.workflows?'<div>Workflows : '+s.workflows.map(w=>(w.active?'🟢 ':'⚪ ')+w.name.replace(/[<>&]/g,'')).join(', ')+'</div>':s.workflowsError?'<div>API n8n : '+s.workflowsError+'</div>':'')}catch(e){$('st').textContent=e.message}}
-async function users(){const l=await api('/api/users');$('ut').innerHTML='<tr><th>Identifiant</th><th>Rôle</th><th></th></tr>';
- l.forEach(u=>{const r=$('ut').insertRow();r.insertCell().textContent=u.username;r.insertCell().textContent=u.role+(u.seeded?' (env)':'');
-  const c=r.insertCell();if(!u.seeded){const b=document.createElement('button');b.textContent='Supprimer';b.onclick=async()=>{if(confirm('Supprimer '+u.username+' ?')){await api('/api/users/'+encodeURIComponent(u.username),'DELETE');users()}};c.append(b)}})}
-async function addUser(){$('aerr').textContent='';try{const r=await api('/api/users','POST',{username:$('nu').value,password:$('np').value,role:$('nr').value,email:$('ne').value,librechat:$('nl').checked});
- $('aerr').style.color='var(--ok)';$('aerr').textContent='Utilisateur créé'+(r.librechat?' · LibreChat : '+r.librechat:'');$('nu').value=$('np').value='';users()}catch(e){$('aerr').style.color='var(--ko)';$('aerr').textContent=e.message}}
-api('/api/me').then(show).catch(()=>{});
-</script></body></html>
+"use strict";
+let STATUS = null;
+let ME = null;
+let EDITING = null;
+let DETAIL_ID = null;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtTime = ts => ts ? new Date(ts).toLocaleString() : "-";
+const fmtAgo = ts => {
+  if (!ts) return "-";
+  const d = Math.max(0, (Date.now() - ts) / 1000);
+  if (d < 90) return Math.round(d) + "s ago";
+  if (d < 5400) return Math.round(d / 60) + " min ago";
+  if (d < 172800) return Math.round(d / 3600) + " h ago";
+  return Math.round(d / 86400) + " d ago";
+};
+const isAdmin = () => ME && ME.role === "admin";
+
+function toast(msg, cls) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast " + (cls || "");
+  t.style.display = "block";
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = "none", 4000);
+}
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { credentials: "same-origin", ...opts });
+  let j = {};
+  try { j = await r.json(); } catch {}
+  if (r.status === 401 && !url.startsWith("/api/login")) { showLogin(); throw new Error("session expired"); }
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+
+// ------------------------------------------------------------------ auth
+async function doLogin() {
+  const username = document.getElementById("login_user").value.trim();
+  const password = document.getElementById("login_pass").value;
+  try {
+    await api("/api/login", { method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({username, password}) });
+    document.getElementById("login_err").textContent = "";
+    await boot();
+  } catch (e) {
+    document.getElementById("login_err").textContent = e.message;
+  }
+}
+function showLogin() {
+  document.getElementById("login").style.display = "flex";
+  document.getElementById("app").style.display = "none";
+  ME = null;
+}
+async function doLogout() {
+  await api("/api/logout", {method: "POST"}).catch(() => {});
+  showLogin();
+}
+
+async function boot() {
+  try {
+    ME = await api("/api/me");
+  } catch { return; }
+  document.getElementById("login").style.display = "none";
+  document.getElementById("app").style.display = "";
+  document.getElementById("whoami").innerHTML =
+    '<b>' + esc(ME.username) + '</b> · ' + (isAdmin() ? '<span style="color:var(--orange)">admin</span>' : '<span style="color:var(--green)">user</span>');
+  document.getElementById("nav-users").style.display = isAdmin() ? "" : "none";
+  document.getElementById("nav-settings").style.display = isAdmin() ? "" : "none";
+  document.getElementById("btn-adddev").style.display = isAdmin() ? "" : "none";
+  document.getElementById("btn-scan").style.display = isAdmin() ? "" : "none";
+  document.getElementById("th-actions").style.display = isAdmin() ? "" : "none";
+  document.getElementById("btn-clearev").style.display = isAdmin() ? "" : "none";
+  document.getElementById("btn-checknow").style.display = isAdmin() ? "" : "none";
+  if (isAdmin() && tab === "settings") loadSettings();
+  if (isAdmin() && tab === "users") loadUsers();
+  refreshStatus();
+}
+
+// ------------------------------------------------------------------ tabs
+let tab = "dash";
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
+  ["dash","devices","events","users","settings"].forEach(t => {
+    const el = document.getElementById("tab-" + t);
+    if (el) el.style.display = (t === tab ? "" : "none");
+  });
+  if (tab === "events") loadEvents();
+  if (tab === "settings" && isAdmin()) loadSettings();
+  if (tab === "users" && isAdmin()) loadUsers();
+});
+
+// ------------------------------------------------------------------ status
+async function refreshStatus() {
+  if (!ME) return;
+  try {
+    STATUS = await api("/api/status");
+    renderCards();
+    renderDeviceTable();
+    renderAlerts();
+    renderMgrTable();
+    document.getElementById("livecheck").textContent = "updated " + new Date().toLocaleTimeString();
+    document.getElementById("livedot").style.background = "var(--green)";
+  } catch (e) {
+    document.getElementById("livedot").style.background = "var(--red)";
+    document.getElementById("livecheck").textContent = "server unreachable";
+  }
+}
+
+function levelDot(status) {
+  let cls = "gray";
+  if (String(status).startsWith("online")) cls = "green";
+  else if (status === "offline") cls = "red pulse";
+  else if (status === "pending") cls = "orange";
+  return '<span class="dot ' + cls + '"></span>';
+}
+
+function hddChip(d) {
+  if (!d || (d.type !== "nvr" && d.type !== "dvr")) return "";
+  const h = d.hdd;
+  if (!h || !h.state || h.state === "unknown") return '<span class="chip gray">HDD n/a</span>';
+  if (h.state === "critical") return '<span class="chip red">HDD critical</span>';
+  if (h.state === "warning") return '<span class="chip orange">HDD warning</span>';
+  const pct = (h.disks || []).filter(x => x.used_pct != null);
+  if (pct.length) return '<span class="chip green">HDD ' + pct.map(x => Math.round(x.used_pct) + "%").join(", ") + "</span>";
+  return '<span class="chip green">HDD ok</span>';
+}
+function camChip(d) {
+  if (!d || (d.type !== "nvr" && d.type !== "dvr") || !d.cameras) return "";
+  const ch = d.cameras.channels || [];
+  if (!ch.length) return "";
+  const bad = ch.filter(c => c.level === "critical").length;
+  return bad ? '<span class="chip red">CAM ' + (ch.length - bad) + "/" + ch.length + "</span>"
+             : '<span class="chip green">CAM ' + ch.length + "/" + ch.length + "</span>";
+}
+function recChip(d) {
+  if (!d || (d.type !== "nvr" && d.type !== "dvr") || !d.recording) return "";
+  const r = d.recording;
+  if (r.recording_channels == null) return '<span class="chip gray">REC n/a</span>';
+  return (r.recording_channels > 0
+    ? '<span class="chip green">REC ' + r.recording_channels + "/" + r.total_channels + "</span>"
+    : '<span class="chip orange">REC 0/' + r.total_channels + "</span>");
+}
+
+function renderCards() {
+  const s = STATUS.summary, h = s.hdd;
+  document.getElementById("cards").innerHTML = `
+    <div class="card blue"><div class="lbl">Total devices</div><div class="num">${s.total_devices}</div></div>
+    <div class="card green"><div class="lbl">Online</div><div class="num">${s.online}</div></div>
+    <div class="card red"><div class="lbl">Offline</div><div class="num">${s.offline}</div></div>
+    <div class="card blue"><div class="lbl">DVRs / NVRs</div><div class="num">${s.dvr_total}</div></div>
+    <div class="card orange"><div class="lbl">Active warnings</div><div class="num">${s.active_warnings}</div></div>
+    <div class="card ${h.critical ? "red" : "green"}"><div class="lbl">HDD health</div>
+      <div class="num">${h.critical ? "FAIL" : (h.warning ? "WARN" : "OK")}</div>
+      <div class="hddline">ok <b>${h.ok}</b> · warn <b>${h.warning}</b> · fail <b>${h.critical}</b> · n/a <b>${h.unsupported + h.unknown}</b></div>
+    </div>`;
+}
+
+function renderDeviceTable() {
+  document.getElementById("devrows").innerHTML = STATUS.devices.map(d => {
+    const loc = esc([d.location, d.client].filter(Boolean).join(" / "));
+    return `<tr class="clickable" onclick="openDetail('${d.id}')">
+      <td>${levelDot(d.status)} ${esc(d.status)}</td>
+      <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
+      <td><span class="chip blue">${esc(d.type)}</span></td>
+      <td>${d.latency_ms != null ? d.latency_ms + " ms" : "-"}</td>
+      <td>${d.loss_pct != null ? d.loss_pct + "%" : "-"}</td>
+      <td class="muted">${loc || "-"}</td>
+      <td>${hddChip(d)} ${camChip(d)} ${recChip(d)}</td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="8" class="empty">No devices yet</td></tr>';
+}
+
+function renderAlerts() {
+  const list = (STATUS.summary.alerts || []);
+  document.getElementById("alerts").innerHTML = list.length ? list.map(a => `
+    <div class="alertitem ${a.severity}">
+      <span class="tag chip ${a.severity === "critical" ? "red" : "orange"}">${esc(a.severity)}</span>
+      <span class="msg">${esc(a.message)}</span>
+      <span class="time">${fmtAgo(a.since)}</span>
+    </div>`).join("") : '<div class="empty">No active alerts</div>';
+}
+
+function renderMgrTable() {
+  const admin = isAdmin();
+  document.getElementById("mgrrows").innerHTML = STATUS.devices.map(d => `
+    <tr>
+      <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
+      <td><span class="chip blue">${esc(d.type)}</span></td>
+      <td>${esc(d.brand || "auto")}${d.detected_brand ? ' <span class="muted">(detected: ' + esc(d.detected_brand) + ")</span>" : ""}</td>
+      <td>${esc(d.location || "-")}</td><td>${esc(d.client || "-")}</td>
+      <td>${d.interval ? d.interval + "s" : "default"}</td>
+      <td>${levelDot(d.status)} ${esc(d.status)}</td>
+      <td>${admin ? `
+        <button class="btn small secondary" onclick="checkNow('${d.id}')">Check</button>
+        <button class="btn small secondary" onclick="openEditModal('${d.id}')">Edit</button>
+        <button class="btn small danger" onclick="delDevice('${d.id}', '${esc(d.name)}')">Delete</button>` : "-"}</td>
+    </tr>`).join("");
+  document.getElementById("devcount").textContent = STATUS.devices.length + " device(s)";
+}
+
+// ------------------------------------------------------------------ detail
+async function openDetail(id) {
+  DETAIL_ID = id;
+  try {
+    const d = await api("/api/device/" + id + "/history?hours=24");
+    const st = STATUS.devices.find(x => x.id === id) || {};
+    const info = st.info || {}, stats = d.stats || {};
+    let html = `<div class="kv">
+      <div class="k">Status</div><div>${levelDot(st.status)} ${esc(st.status)}</div>
+      <div class="k">IP address</div><div>${esc(st.ip)}</div>
+      <div class="k">Type / brand</div><div>${esc(st.type)} / ${esc(st.brand || "auto")}</div>
+      ${info.model ? '<div class="k">Model</div><div>' + esc(info.model) + "</div>" : ""}
+      ${info.serial ? '<div class="k">Serial</div><div>' + esc(info.serial) + "</div>" : ""}
+      ${info.firmware ? '<div class="k">Firmware</div><div>' + esc(info.firmware) + "</div>" : ""}
+      <div class="k">Location / client</div><div>${esc([st.location, st.client].filter(Boolean).join(" / ") || "-")}</div>
+      <div class="k">Last check</div><div>${fmtTime(st.last_check)}</div>
+      <div class="k">Latency / loss</div><div>${st.latency_ms != null ? st.latency_ms + " ms" : "-"} / ${st.loss_pct != null ? st.loss_pct + "%" : "-"}</div>
+      <div class="k">Uptime (24h)</div><div>${stats.uptime_pct != null ? stats.uptime_pct + "% (" + stats.samples + " checks)" : "no data yet"}</div>
+      ${st.temperature ? '<div class="k">Temperature</div><div><span class="chip green">' + st.temperature.value_c + " °C</span></div>" : ""}
+    </div>`;
+    if (st.hdd && st.hdd.disks && st.hdd.disks.length) {
+      html += `<h2 style="margin-top:16px">HDD status</h2><div class="tblwrap"><table>
+        <thead><tr><th>HDD</th><th>Status</th><th>Capacity</th><th>Free</th><th>Used</th></tr></thead><tbody>` +
+        st.hdd.disks.map(x => `<tr>
+          <td>${esc(x.name)}</td>
+          <td><span class="chip ${x.level === "ok" ? "green" : x.level === "warning" ? "orange" : x.level === "critical" ? "red" : "gray"}">${esc(x.status)}</span></td>
+          <td>${x.capacity_gb != null ? x.capacity_gb + " GB" : "-"}</td>
+          <td>${x.free_gb != null ? x.free_gb + " GB" : "-"}</td>
+          <td>${x.used_pct != null ? x.used_pct + "%" : "-"}</td>
+        </tr>`).join("") + "</tbody></table></div>";
+    }
+    if (st.cameras && st.cameras.channels && st.cameras.channels.length) {
+      html += `<h2 style="margin-top:16px">Camera channels</h2><div class="tblwrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead><tbody>` +
+        st.cameras.channels.map(c => `<tr>
+          <td>${esc(c.id)}</td><td>${esc(c.name || "-")}</td>
+          <td><span class="chip ${c.level === "ok" ? "green" : c.level === "critical" ? "red" : "gray"}">${esc(c.status)}</span></td>
+        </tr>`).join("") + "</tbody></table></div>";
+    }
+    if (st.recording && st.recording.total_channels != null) {
+      html += `<h2 style="margin-top:16px">Recording</h2>
+        <div class="chip ${st.recording.recording_channels > 0 ? "green" : "orange"}">
+        recording on ${st.recording.recording_channels} of ${st.recording.total_channels} channel(s)</div>`;
+    }
+    const uns = st.unsupported || {};
+    if (Object.keys(uns).length) {
+      html += `<h2 style="margin-top:16px">Not supported by this device / API</h2>` +
+        Object.entries(uns).map(([k, v]) => `<div class="capline unsup">${esc(k)}: not available - ${esc(v)}</div>`).join("");
+    }
+    const alerts = (STATUS.summary.alerts || []).filter(a => a.device_id === id);
+    if (alerts.length) {
+      html += `<h2 style="margin-top:16px">Active alerts</h2>` + alerts.map(a =>
+        `<div class="alertitem ${a.severity}"><span class="msg">${esc(a.message)}</span></div>`).join("");
+    }
+    document.getElementById("detailtitle").textContent = st.name + " - details";
+    document.getElementById("detailbody").innerHTML = html;
+    document.getElementById("detailmodal").classList.add("open");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ devices
+function openAddModal() {
+  EDITING = null;
+  document.getElementById("devmodaltitle").textContent = "Add device";
+  ["d_name","d_ip","d_loc","d_client","d_interval","d_dvrint","d_tcpports","d_user","d_pass","d_httpport"].forEach(i => document.getElementById(i).value = "");
+  document.getElementById("d_type").value = "generic";
+  document.getElementById("d_brand").value = "auto";
+  document.getElementById("d_alertoff").checked = true;
+  document.getElementById("devmodal").classList.add("open");
+}
+function openEditModal(id) {
+  const d = STATUS.devices.find(x => x.id === id);
+  if (!d) return;
+  EDITING = id;
+  document.getElementById("devmodaltitle").textContent = "Edit device: " + d.name;
+  document.getElementById("d_name").value = d.name || "";
+  document.getElementById("d_ip").value = d.ip || "";
+  document.getElementById("d_type").value = d.type || "generic";
+  document.getElementById("d_brand").value = d.brand || "auto";
+  document.getElementById("d_httpport").value = d.http_port || "";
+  document.getElementById("d_loc").value = d.location || "";
+  document.getElementById("d_client").value = d.client || "";
+  document.getElementById("d_interval").value = d.interval || "";
+  document.getElementById("d_dvrint").value = d.dvr_interval || "";
+  document.getElementById("d_tcpports").value = (d.check_tcp_ports || []).join(",");
+  document.getElementById("d_user").value = d.username || "";
+  document.getElementById("d_pass").value = "";
+  document.getElementById("d_alertoff").checked = d.alert_when_offline !== false;
+  document.getElementById("devmodal").classList.add("open");
+}
+async function saveDevice() {
+  const body = {
+    name: document.getElementById("d_name").value,
+    ip: document.getElementById("d_ip").value,
+    type: document.getElementById("d_type").value,
+    brand: document.getElementById("d_brand").value,
+    http_port: document.getElementById("d_httpport").value,
+    location: document.getElementById("d_loc").value,
+    client: document.getElementById("d_client").value,
+    interval: document.getElementById("d_interval").value,
+    dvr_interval: document.getElementById("d_dvrint").value,
+    check_tcp_ports: document.getElementById("d_tcpports").value,
+    username: document.getElementById("d_user").value,
+    alert_when_offline: document.getElementById("d_alertoff").checked,
+  };
+  const pw = document.getElementById("d_pass").value;
+  if (pw) body.password = pw;
+  try {
+    if (EDITING) await api("/api/devices/" + EDITING, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    else await api("/api/devices", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    closeModal("devmodal");
+    toast("Device saved", "ok");
+    refreshStatus();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function delDevice(id, name) {
+  if (!confirm("Remove device '" + name + "'?")) return;
+  try {
+    await api("/api/devices/" + id, {method: "DELETE"});
+    toast("Device removed", "ok");
+    refreshStatus();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function checkNow(id) {
+  id = id || DETAIL_ID;
+  if (!id) return;
+  try {
+    await api("/api/devices/" + id + "/check", {method: "POST"});
+    toast("Immediate check requested", "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ scan
+function openScanModal() {
+  document.getElementById("scanmodal").classList.add("open");
+  pollScan();
+}
+async function startScan() {
+  try {
+    document.getElementById("scanbar").style.width = "0%";
+    document.getElementById("scanstatus").textContent = "Scanning...";
+    await api("/api/discover", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    pollScan();
+  } catch (e) { toast(e.message, "err"); }
+}
+let scanTimer = null;
+async function pollScan() {
+  try {
+    const st = await api("/api/discover");
+    document.getElementById("scanbar").style.width = st.progress + "%";
+    document.getElementById("scanstatus").textContent = st.running
+      ? "Scanning... " + st.progress + "%"
+      : (st.results.length ? "Found " + st.results.length + " device(s)" : (st.error ? "Error: " + st.error : "Idle"));
+    if (st.results.length) {
+      document.getElementById("scanresults").innerHTML = `<table>
+        <thead><tr><th>IP</th><th>Hostname</th><th>MAC</th><th>Latency</th><th></th></tr></thead><tbody>` +
+        st.results.map(r => `<tr>
+          <td>${esc(r.ip)}</td>
+          <td class="muted">${esc(r.hostname || "-")}</td>
+          <td class="muted">${esc(r.mac || "-")}</td>
+          <td>${r.latency_ms != null ? r.latency_ms + " ms" : (r.online ? "-" : "ARP only (no ping reply)")}</td>
+          <td><button class="btn small" onclick='prefillAdd(${JSON.stringify(r)})'>Add</button></td>
+        </tr>`).join("") + "</tbody></table>";
+    } else {
+      document.getElementById("scanresults").innerHTML = '<div class="empty">No results yet</div>';
+    }
+    if (st.running || document.getElementById("scanmodal").classList.contains("open")) {
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(pollScan, st.running ? 1000 : 5000);
+    }
+  } catch (e) { /* ignore */ }
+}
+function prefillAdd(r) {
+  closeModal("scanmodal");
+  openAddModal();
+  document.getElementById("d_ip").value = r.ip;
+  if (r.hostname) document.getElementById("d_name").value = r.hostname.split(".")[0];
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+// ------------------------------------------------------------------ events
+async function loadEvents() {
+  const p = new URLSearchParams({
+    limit: 200,
+    severity: document.getElementById("f_sev").value,
+    category: document.getElementById("f_cat").value,
+    search: document.getElementById("f_search").value,
+  });
+  try {
+    const d = await api("/api/events?" + p);
+    document.getElementById("events").innerHTML = (d.events || []).length ? d.events.map(e => `
+      <div class="evt">
+        <span class="time">${fmtTime(e.ts)}</span>
+        <span class="tag chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}">${esc(e.severity)}</span>
+        <span class="tag chip gray">${esc(e.category)}</span>
+        <span>${esc(e.message)}</span>
+      </div>`).join("") : '<div class="empty">No events match the filters</div>';
+  } catch (e) { toast(e.message, "err"); }
+}
+async function clearEvents() {
+  if (!confirm("Delete ALL stored event history?")) return;
+  await api("/api/events/clear", {method: "POST"});
+  loadEvents();
+  toast("History cleared", "ok");
+}
+
+// ------------------------------------------------------------------ users
+async function loadUsers() {
+  try {
+    const d = await api("/api/users");
+    document.getElementById("userrows").innerHTML = d.users.map(u => `
+      <tr>
+        <td><b>${esc(u.username)}</b>${u.mustChange ? ' <span class="chip orange">must change pw</span>' : ""}</td>
+        <td><span class="chip ${u.role === "admin" ? "orange" : "green"}">${esc(u.role)}</span></td>
+        <td class="muted">${fmtTime(u.created)}</td>
+        <td>
+          ${ME.username !== u.username ? `<button class="btn small secondary" onclick="toggleRole('${u.id}','${u.role}')">${u.role === "admin" ? "Make user" : "Make admin"}</button>
+          <button class="btn small danger" onclick="delUser('${u.id}','${esc(u.username)}')">Delete</button>` : '<span class="muted">(you)</span>'}
+        </td>
+      </tr>`).join("");
+  } catch (e) { toast(e.message, "err"); }
+}
+function openUserModal() {
+  ["u_name","u_pass"].forEach(i => document.getElementById(i).value = "");
+  document.getElementById("u_role").value = "user";
+  document.getElementById("u_mustchange").checked = true;
+  document.getElementById("usermodal").classList.add("open");
+}
+async function saveUser() {
+  try {
+    await api("/api/users", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
+      username: document.getElementById("u_name").value,
+      password: document.getElementById("u_pass").value,
+      role: document.getElementById("u_role").value,
+      mustChange: document.getElementById("u_mustchange").checked,
+    })});
+    closeModal("usermodal");
+    toast("User created", "ok");
+    loadUsers();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function toggleRole(id, role) {
+  try {
+    await api("/api/users/" + id, {method: "PUT", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({role: role === "admin" ? "user" : "admin"})});
+    toast("Role updated", "ok");
+    loadUsers();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function delUser(id, name) {
+  if (!confirm("Delete user '" + name + "'?")) return;
+  try {
+    await api("/api/users/" + id, {method: "DELETE"});
+    toast("User deleted", "ok");
+    loadUsers();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function changeMyPassword() {
+  try {
+    await api("/api/me/password", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
+      current: document.getElementById("pw_cur").value,
+      new_password: document.getElementById("pw_new").value,
+    })});
+    document.getElementById("pw_cur").value = "";
+    document.getElementById("pw_new").value = "";
+    toast("Password changed", "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ settings
+async function loadSettings() {
+  try {
+    const d = await api("/api/settings");
+    const s = d.settings;
+    document.getElementById("s_interval").value = s.interval_default;
+    document.getElementById("s_dvrint").value = s.dvr_interval_default;
+    document.getElementById("s_hddwarn").value = s.hdd_warn_pct;
+    document.getElementById("s_hddcrit").value = s.hdd_crit_pct;
+    document.getElementById("s_renotify").value = s.renotify_minutes;
+    document.getElementById("s_offthresh").value = s.offline_fail_threshold;
+    document.getElementById("s_onthresh").value = s.online_ok_threshold;
+    document.getElementById("s_retention").value = s.sample_retention_days;
+    document.getElementById("n_n8n").checked = !!s.notify.n8n_enabled;
+    document.getElementById("n_url").value = s.notify.n8n_webhook_url || "";
+    document.getElementById("n_token").value = s.notify.n8n_token || "";
+    document.getElementById("n_minsev").value = s.notify.min_severity || "info";
+    document.getElementById("apikey").textContent = d.integration_api_key;
+  } catch (e) { toast(e.message, "err"); }
+}
+async function saveSettings() {
+  const body = {
+    interval_default: +document.getElementById("s_interval").value || 60,
+    dvr_interval_default: +document.getElementById("s_dvrint").value || 300,
+    hdd_warn_pct: +document.getElementById("s_hddwarn").value || 80,
+    hdd_crit_pct: +document.getElementById("s_hddcrit").value || 90,
+    renotify_minutes: +document.getElementById("s_renotify").value || 30,
+    offline_fail_threshold: +document.getElementById("s_offthresh").value || 2,
+    online_ok_threshold: +document.getElementById("s_onthresh").value || 2,
+    sample_retention_days: +document.getElementById("s_retention").value || 30,
+  };
+  try {
+    await api("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    toast("Monitoring settings saved", "ok");
+    refreshStatus();
+  } catch (e) { toast(e.message, "err"); }
+}
+async function saveNotify() {
+  const body = {notify: {
+    n8n_enabled: document.getElementById("n_n8n").checked,
+    n8n_webhook_url: document.getElementById("n_url").value,
+    n8n_token: document.getElementById("n_token").value,
+    min_severity: document.getElementById("n_minsev").value,
+  }};
+  try {
+    await api("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    toast("Notification settings saved", "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+async function testNotify() {
+  try {
+    const r = await api("/api/test-notification", {method: "POST"});
+    toast("Test: " + Object.entries(r).map(([k, v]) => k + ": " + v).join(" · "), "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+function copyApiKey() {
+  navigator.clipboard.writeText(document.getElementById("apikey").textContent).then(() => toast("API key copied", "ok"));
+}
+
+document.querySelectorAll(".modal").forEach(m => m.onclick = e => {
+  if (e.target === m) m.classList.remove("open");
+});
+
+// boot: check existing session
+boot();
+setInterval(refreshStatus, 5000);
+</script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 {
-  "name": "portail-n8n-librechat",
-  "version": "1.0.0",
+  "name": "network-cctv-monitor",
+  "version": "2.0.0",
+  "description": "Network & CCTV monitoring with Admin/User roles, n8n webhook alerts and LibreChat-ready REST API",
   "private": true,
   "type": "module",
-  "description": "Portail admin/user connecté à n8n et LibreChat",
   "main": "server.mjs",
-  "scripts": { "start": "node server.mjs" },
-  "engines": { "node": ">=20" },
-  "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2"
-  }
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {}
 }

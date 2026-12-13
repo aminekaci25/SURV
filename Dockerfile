@@ -1,17 +1,32 @@
+# Network & CCTV Monitor — Node.js edition
 FROM node:20-alpine
-WORKDIR /app
-ENV NODE_ENV=production DATA_DIR=/data PORT=3000
 
+# ping + arp (busybox) and CA certificates for HTTPS webhooks (n8n, Telegram...)
+RUN apk add --no-cache iputils ca-certificates tzdata
+
+WORKDIR /app
+
+# dependencies: none (zero-dependency app), but keep lockfile flow for future additions
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev || true
 
 COPY server.mjs index.html ./
-RUN mkdir -p /data && chown -R node:node /app /data
 
-USER node
+# persistent data (config, users, events, samples, secrets)
+ENV NODE_ENV=production \
+    PORT=3000 \
+    DATA_DIR=/app/data \
+    TZ=UTC
+
+RUN mkdir -p /app/data
+VOLUME ["/app/data"]
 EXPOSE 3000
-# Monter un volume persistant sur /data (users.json)
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/health || exit 1
+
+# ping requires CAP_NET_RAW: run with `docker run --cap-add NET_RAW` (recommended)
+# or remove the next two lines to run as root instead.
+# USER node
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD wget -qO- http://127.0.0.1:${PORT}/healthz || exit 1
 
 CMD ["node", "server.mjs"]
