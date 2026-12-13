@@ -1,17 +1,3 @@
-# Keep the image minimal — nothing that is not needed at runtime
-node_modules
-npm-debug.log
 data
-*.log
-.git
-.gitignore
-.env
-.env.*
-Dockerfile
-.dockerignore
-README-MODIFICATIONS.md
-README.md
+node_modules
 *.zip
-*.tar.gz
-.vscode
-.idea
