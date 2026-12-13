@@ -5,330 +5,580 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Network &amp; CCTV Monitor</title>
 <style>
+/* ============ Premium design system ============ */
 :root{
-  --bg:#0b1220; --panel:#111a2e; --panel2:#0e1626; --line:#1e2a44;
-  --text:#e6ecf7; --muted:#8fa0bd; --accent:#3b82f6;
-  --green:#22c55e; --orange:#f59e0b; --red:#ef4444; --gray:#64748b;
+  --bg:#070b15;
+  --surface:#0d1424;
+  --surface-2:#111a2e;
+  --surface-3:#16223c;
+  --line:rgba(148,163,184,.13);
+  --line-strong:rgba(148,163,184,.24);
+  --text:#eef2fb;
+  --text-2:#9fb0cc;
+  --text-3:#64748b;
+  --accent:#6366f1;
+  --accent-2:#8b5cf6;
+  --accent-soft:rgba(99,102,241,.14);
+  --green:#10b981;--green-soft:rgba(16,185,129,.13);
+  --orange:#f59e0b;--orange-soft:rgba(245,158,11,.13);
+  --red:#f43f5e;--red-soft:rgba(244,63,94,.13);
+  --blue:#38bdf8;--blue-soft:rgba(56,189,248,.13);
+  --radius:16px;--radius-sm:11px;
+  --shadow:0 10px 30px -12px rgba(2,6,17,.65);
+  --shadow-lg:0 24px 60px -20px rgba(2,6,17,.8);
+  --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-  font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-a{color:var(--accent)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px 40px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;
-  padding:14px 0;border-bottom:1px solid var(--line)}
-header h1{font-size:20px;margin:0;font-weight:600}
-header .sub{color:var(--muted);font-size:12px}
-.badge{background:var(--panel);border:1px solid var(--line);border-radius:20px;
-  padding:4px 12px;font-size:12px;color:var(--muted)}
-.badge b{color:var(--text)}
-nav{display:flex;gap:6px;margin:14px 0 18px;flex-wrap:wrap;align-items:center}
-nav button{background:var(--panel);border:1px solid var(--line);color:var(--text);
-  padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
-nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-nav .spacer{flex:1}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.card .num{font-size:26px;font-weight:700;margin-top:2px}
-.card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.card.green .num{color:var(--green)} .card.red .num{color:var(--red)}
-.card.orange .num{color:var(--orange)} .card.blue .num{color:var(--accent)}
-.hddline{font-size:11px;color:var(--muted);margin-top:6px}
-.hddline b{color:var(--text)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
-.panel h2{margin:0 0 12px;font-size:15px;font-weight:600}
-.grid2{display:grid;grid-template-columns:1fr 1.6fr;gap:18px;align-items:start}
-.tblwrap{overflow-x:auto}
+svg{width:16px;height:16px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(99,102,241,.4)}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1c2947;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- animations ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.anim{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
+.anim-1{animation-delay:.04s}.anim-2{animation-delay:.08s}.anim-3{animation-delay:.12s}
+.anim-4{animation-delay:.16s}.anim-5{animation-delay:.2s}.anim-6{animation-delay:.24s}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:
+  radial-gradient(1000px 500px at 15% -10%,rgba(99,102,241,.22),transparent 60%),
+  radial-gradient(900px 500px at 95% 110%,rgba(139,92,246,.18),transparent 60%),
+  radial-gradient(600px 400px at 80% 10%,rgba(56,189,248,.1),transparent 55%),var(--bg)}
+#loginbox{width:100%;max-width:400px;background:rgba(13,20,36,.82);backdrop-filter:blur(14px);
+  border:1px solid var(--line-strong);border-radius:22px;padding:36px 32px;
+  box-shadow:var(--shadow-lg);animation:scaleIn .5s cubic-bezier(.2,.7,.3,1) both}
+.brandmark{width:52px;height:52px;border-radius:15px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;flex:none;
+  box-shadow:0 8px 24px -6px rgba(99,102,241,.55)}
+.brandmark svg{width:26px;height:26px;stroke:#fff}
+#loginbox h1{font-size:21px;margin:0 0 4px;letter-spacing:-.02em}
+#loginbox .sub{color:var(--text-2);font-size:13px;margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px;letter-spacing:.02em}
+.inputwrap{position:relative}
+.inputwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-3);pointer-events:none}
+.inputwrap input{width:100%;padding:11px 12px 11px 38px}
+
+/* ---------- inputs ---------- */
+input,select,textarea{background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  border-radius:var(--radius-sm);padding:9px 12px;font:inherit;font-size:13.5px;min-width:0;
+  transition:border-color .18s,box-shadow .18s,background .18s}
+input::placeholder{color:var(--text-3)}
+input:focus,select:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface-3)}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239fb0cc' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;padding-right:32px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:99px;
+  background:var(--surface-3);border:1px solid var(--line-strong);position:relative;cursor:pointer;
+  transition:background .2s,border-color .2s;flex:none;transform:none;padding:0;min-width:38px}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:#8fa0bd;transition:transform .2s,background .2s}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{transform:translateX(16px);background:#fff}
+label{font-size:12px;font-weight:600;color:var(--text-2);margin:12px 0 5px;display:block;letter-spacing:.02em}
+.checkline{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);margin-top:12px}
+.checkline label{margin:0;font-size:13px;font-weight:500;color:var(--text)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--grad);color:#fff;border:none;
+  border-radius:var(--radius-sm);padding:9px 16px;cursor:pointer;font:600 13.5px var(--font);
+  letter-spacing:.01em;transition:transform .15s,box-shadow .15s,opacity .15s;white-space:nowrap;text-decoration:none}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(99,102,241,.6);text-decoration:none}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.btn svg{width:15px;height:15px;stroke:currentColor}
+.btn.secondary{background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text)}
+.btn.secondary:hover{background:var(--surface-3);box-shadow:none;border-color:rgba(148,163,184,.4)}
+.btn.ghost{background:transparent;color:var(--text-2);border:1px solid transparent}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text);box-shadow:none;transform:none}
+.btn.danger{background:var(--red-soft);color:var(--red);border:1px solid rgba(244,63,94,.3)}
+.btn.danger:hover{background:rgba(244,63,94,.2);box-shadow:none}
+.btn.small{padding:5px 11px;font-size:12px;border-radius:9px}
+.btn.small svg{width:13px;height:13px}
+.btn.block{width:100%;justify-content:center;padding:12px}
+
+/* ---------- app shell ---------- */
+#app{display:none}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:none;background:var(--surface);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40}
+.sidebar .brand{display:flex;align-items:center;gap:12px;padding:20px 20px 16px}
+.sidebar .brand .brandmark{width:40px;height:40px;border-radius:12px;margin:0}
+.sidebar .brand .brandmark svg{width:20px;height:20px}
+.sidebar .brand b{font-size:14.5px;letter-spacing:-.01em;line-height:1.2;display:block}
+.sidebar .brand span{font-size:11px;color:var(--text-3)}
+.nav{padding:8px 12px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.nav-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--text-3);padding:12px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;background:transparent;border:none;color:var(--text-2);
+  padding:10px 12px;border-radius:11px;cursor:pointer;font:500 13.5px var(--font);width:100%;
+  text-align:left;transition:background .16s,color .16s}
+.nav-item svg{width:17px;height:17px;stroke:currentColor;flex:none}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:#c7d2fe;font-weight:600}
+.nav-item.active svg{stroke:#a5b4fc}
+.nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--red-soft);color:var(--red);
+  border-radius:99px;padding:1px 8px;display:none}
+.sidebar .sidefoot{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;gap:11px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;flex:none;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.sidefoot .who{flex:1;min-width:0}
+.sidefoot .who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidefoot .who span{font-size:11px;color:var(--text-3)}
+.sidefoot .iconbtn{flex:none}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
+  padding:14px 26px;background:rgba(7,11,21,.82);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.topbar .pagetitle{flex:1;min-width:0}
+.topbar .pagetitle h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.topbar .pagetitle p{margin:1px 0 0;font-size:12px;color:var(--text-3)}
+.hamburger{display:none}
+.livepill{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--text-2)}
+.livepill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;margin:0}
+.livepill.err .dot{background:var(--red)}
+.content{padding:22px 26px 48px;max-width:1360px;width:100%;margin:0 auto}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.card{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--line-strong)}
+.card .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.card .ic svg{width:18px;height:18px}
+.card .lbl{color:var(--text-2);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.card .num{font-size:27px;font-weight:800;margin-top:3px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card .hint{font-size:11px;color:var(--text-3);margin-top:5px}
+.card .hint b{color:var(--text-2)}
+.card.c-blue .ic{background:var(--blue-soft)}.card.c-blue .ic svg{stroke:var(--blue)}.card.c-blue .num{color:var(--blue)}
+.card.c-green .ic{background:var(--green-soft)}.card.c-green .ic svg{stroke:var(--green)}.card.c-green .num{color:var(--green)}
+.card.c-red .ic{background:var(--red-soft)}.card.c-red .ic svg{stroke:var(--red)}.card.c-red .num{color:var(--red)}
+.card.c-orange .ic{background:var(--orange-soft)}.card.c-orange .ic svg{stroke:var(--orange)}.card.c-orange .num{color:var(--orange)}
+.card.c-violet .ic{background:var(--accent-soft)}.card.c-violet .ic svg{stroke:#a5b4fc}.card.c-violet .num{color:#a5b4fc}
+
+.panel{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel>h2{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.panel>h2 svg{width:16px;height:16px;stroke:var(--text-2)}
+.grid2{display:grid;grid-template-columns:1fr 1.7fr;gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+
+/* ---------- tables ---------- */
+.tblwrap{overflow-x:auto;border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th{color:var(--muted);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid rgba(30,42,68,.55);white-space:nowrap;vertical-align:middle}
+th{color:var(--text-3);text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;
+  letter-spacing:.06em;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tbody tr{transition:background .15s}
+tbody tr:last-child td{border-bottom:none}
 tr.clickable{cursor:pointer}
-tr:hover td{background:rgba(59,130,246,.06)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;
-  background:var(--gray);box-shadow:0 0 0 3px rgba(100,116,139,.2)}
-.dot.green{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
-.dot.red{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.18)}
-.dot.orange{background:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
-.dot.pulse.red{animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;margin-right:4px;border:1px solid var(--line)}
-.chip.green{color:var(--green);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
-.chip.orange{color:var(--orange);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
-.chip.red{color:var(--red);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
-.chip.gray{color:var(--gray);border-color:var(--line);background:rgba(100,116,139,.1)}
-.chip.blue{color:var(--accent);border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.08)}
-.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px}
-.btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text)}
-.btn.danger{background:transparent;border:1px solid rgba(239,68,68,.5);color:var(--red)}
-.btn.small{padding:4px 10px;font-size:12px;border-radius:6px}
-.btn:disabled{opacity:.5;cursor:default}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+tbody tr:hover td{background:rgba(99,102,241,.05)}
+td b{font-weight:600}
+
+/* ---------- chips & dots ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;
+  font-weight:600;letter-spacing:.01em;border:1px solid transparent}
+.chip.green{color:#34d399;background:var(--green-soft);border-color:rgba(16,185,129,.25)}
+.chip.orange{color:#fbbf24;background:var(--orange-soft);border-color:rgba(245,158,11,.25)}
+.chip.red{color:#fb7185;background:var(--red-soft);border-color:rgba(244,63,94,.25)}
+.chip.gray{color:var(--text-2);background:rgba(148,163,184,.09);border-color:var(--line)}
+.chip.blue{color:#7dd3fc;background:var(--blue-soft);border-color:rgba(56,189,248,.25)}
+.chip.violet{color:#c4b5fd;background:var(--accent-soft);border-color:rgba(99,102,241,.3)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--text-3);flex:none}
+.dot.green{background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.dot.red{background:var(--red);box-shadow:0 0 0 3px var(--red-soft);animation:pulse 1.4s infinite}
+.dot.orange{background:var(--orange);box-shadow:0 0 0 3px var(--orange-soft)}
+
+/* ---------- alerts & events ---------- */
+.alertitem{padding:11px 13px;border-radius:13px;margin-bottom:9px;
+  background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--text-3);
+  font-size:13px;transition:transform .15s}
+.alertitem:hover{transform:translateX(2px)}
+.alertitem.critical{border-left-color:var(--red);background:linear-gradient(90deg,var(--red-soft),var(--surface-2) 30%)}
+.alertitem.warning{border-left-color:var(--orange);background:linear-gradient(90deg,var(--orange-soft),var(--surface-2) 30%)}
+.alertitem .ahead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:5px}
+.alertitem .msg{overflow-wrap:anywhere;line-height:1.45}
+.evt{display:flex;gap:11px;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);
+  align-items:flex-start;transition:background .15s}
+.evt:hover{background:rgba(99,102,241,.04)}
+.evt:last-child{border-bottom:none}
+.evt .time{color:var(--text-3);font-size:11px;white-space:nowrap;padding-top:3px;min-width:120px}
+.evt .msg{flex:1;min-width:0;overflow-wrap:anywhere}
+.evt .tags{display:flex;gap:5px;flex:none;padding-top:1px}
+
+/* ---------- misc ---------- */
+.empty{color:var(--text-3);text-align:center;padding:30px;font-size:13px;
+  border:1px dashed var(--line-strong);border-radius:13px;background:rgba(148,163,184,.03)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px;align-items:center}
 .toolbar .spacer{flex:1}
-input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);
-  border-radius:8px;padding:8px 10px;font-size:13px;min-width:0}
-input:focus,select:focus{outline:1px solid var(--accent)}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.alertitem{display:flex;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:8px;
-  border-left:3px solid var(--gray);background:var(--panel2);font-size:13px}
-.alertitem.critical{border-left-color:var(--red)}
-.alertitem.warning{border-left-color:var(--orange)}
-.alertitem .time{color:var(--muted);font-size:11px;white-space:nowrap}
-.alertitem .msg{flex:1}
-.evt{font-size:13px;padding:7px 10px;border-bottom:1px solid rgba(30,42,68,.5);display:flex;gap:10px;flex-wrap:wrap}
-.evt .time{color:var(--muted);font-size:11px;white-space:nowrap}
-.evt .tag{font-size:11px;align-self:center}
-.empty{color:var(--muted);text-align:center;padding:24px;font-size:13px}
-.modal{position:fixed;inset:0;background:rgba(4,8,18,.7);display:none;align-items:flex-start;
-  justify-content:center;overflow-y:auto;z-index:50;padding:40px 12px}
-.modal.open{display:flex}
-.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:760px;padding:20px}
-.modalbox h3{margin:0 0 14px;font-size:16px}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
-input[type=checkbox]{width:auto;transform:translateY(2px)}
-.checkline{font-size:13px;color:var(--text);margin-top:10px}
-.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.pbar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:10px 0}
-.pbar>div{height:100%;background:var(--accent);width:0%;transition:width .4s}
-.muted{color:var(--muted)}
-.capline{padding:6px 10px;border-radius:8px;background:var(--panel2);margin-bottom:6px;font-size:13px}
-.capline.unsup{color:var(--gray)}
-.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;font-size:13px}
-.kv .k{color:var(--muted)}
-code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;
-  font:12px ui-monospace,Consolas,monospace;word-break:break-all}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 18px;
-  font-size:13px;z-index:99;max-width:90vw}
-.toast.err{border-color:rgba(239,68,68,.6)}
-.toast.ok{border-color:rgba(34,197,94,.6)}
-/* login overlay */
-#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200}
-#loginbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px}
-#loginbox h1{font-size:18px;margin:0 0 16px}
-@media (max-width:760px){
+.muted{color:var(--text-3)}
+.modal{position:fixed;inset:0;background:rgba(4,7,15,.72);backdrop-filter:blur(6px);display:none;
+  align-items:flex-start;justify-content:center;overflow-y:auto;z-index:50;padding:44px 14px}
+.modal.open{display:flex;animation:fadeIn .2s both}
+.modalbox{background:var(--surface);border:1px solid var(--line-strong);border-radius:20px;width:100%;
+  max-width:780px;padding:26px 28px;box-shadow:var(--shadow-lg);animation:scaleIn .3s cubic-bezier(.2,.7,.3,1) both}
+.modalbox h3{margin:0 0 4px;font-size:17px;letter-spacing:-.02em}
+.modalbox .msub{color:var(--text-3);font-size:12.5px;margin-bottom:18px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+.mfoot{display:flex;gap:9px;justify-content:flex-end;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.pbar{height:9px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin:12px 0}
+.pbar>div{height:100%;background:var(--grad);width:0%;transition:width .4s;border-radius:99px}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:7px 14px;font-size:13px}
+.kv .k{color:var(--text-3)}
+code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;padding:3px 9px;
+  font:12px ui-monospace,"SF Mono",Consolas,monospace;word-break:break-all;color:#a5b4fc}
+.capline{padding:8px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:7px;font-size:13px;
+  border:1px solid var(--line);display:flex;gap:9px;align-items:center}
+.capline svg{width:15px;height:15px;stroke:var(--text-3);flex:none}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:14px;padding:12px 20px;font-size:13px;z-index:99;
+  max-width:92vw;box-shadow:var(--shadow-lg);animation:fadeUp .3s both;display:none}
+.toast.err{border-color:rgba(244,63,94,.5)}
+.toast.ok{border-color:rgba(16,185,129,.5)}
+.iconbtn{width:34px;height:34px;border-radius:10px;background:transparent;border:1px solid transparent;
+  color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.iconbtn svg{width:17px;height:17px;stroke:currentColor}
+.hddline{font-size:11px;color:var(--text-3);margin-top:6px}
+.hddline b{color:var(--text-2)}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
   .grid2{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s ease;
+    box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .hamburger{display:inline-flex}
+  #scrim{position:fixed;inset:0;background:rgba(4,7,15,.6);z-index:35;display:none}
+  #scrim.show{display:block;animation:fadeIn .2s both}
+  .content{padding:16px 14px 40px}
+  .topbar{padding:12px 14px}
   .frow,.frow3{grid-template-columns:1fr}
-  td,th{padding:6px 7px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv .k{margin-top:8px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .evt .time{min-width:0}
+  .topbar .pagetitle p{display:none}
+}
+@media (max-width:520px){
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .card .num{font-size:21px}
+  .modal{padding:14px 8px}
+  .modalbox{padding:20px 16px}
+  .livepill span.txt{display:none}
 }
 </style>
 </head>
 <body>
+<!-- SVG icon library -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 1.7 4.2M7.8 16.2a6 6 0 0 1-1.7-4.2M12 2a10 10 0 0 1 7 2.9M12 22a10 10 0 0 1-7.1-2.9M4.9 19.1 12 12m0 0 7.1-7.1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-3.5"/><path d="M20.3 18a9.9 9.9 0 1 0-16.6 0"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-hdd" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="6" rx="2"/><path d="M6 12h.01M10 12h.01"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0ZM12 2a2 2 0 0 0-2 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+</svg>
 
 <!-- login overlay -->
 <div id="login">
   <div id="loginbox">
-    <h1>&#128269; Network &amp; CCTV Monitor</h1>
-    <label>Username</label>
-    <input id="login_user" style="width:100%" autocomplete="username">
-    <label>Password</label>
-    <input id="login_pass" type="password" style="width:100%" autocomplete="current-password"
-      onkeydown="if(event.key==='Enter')doLogin()">
-    <div id="login_err" style="color:var(--red);font-size:12px;margin-top:8px;min-height:16px"></div>
-    <button class="btn" style="width:100%;margin-top:6px" onclick="doLogin()">Sign in</button>
-    <div class="muted" style="font-size:11px;margin-top:12px">
-      Roles: <b>admin</b> = full management &amp; settings · <b>user</b> = read-only dashboard &amp; events
+    <div class="brandmark"><svg><use href="#i-radar"/></svg></div>
+    <h1>Network &amp; CCTV Monitor</h1>
+    <div class="sub">Network, DVR / NVR &amp; camera health — n8n + LibreChat connected</div>
+    <div class="field">
+      <label>Username</label>
+      <div class="inputwrap"><svg><use href="#i-user"/></svg>
+        <input id="login_user" autocomplete="username" placeholder="admin">
+      </div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="inputwrap"><svg><use href="#i-lock"/></svg>
+        <input id="login_pass" type="password" autocomplete="current-password"
+          placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+    </div>
+    <div id="login_err" style="color:var(--red);font-size:12px;margin-top:6px;min-height:16px"></div>
+    <button class="btn block" style="margin-top:6px" onclick="doLogin()">Sign in</button>
+    <div class="muted" style="font-size:11px;margin-top:18px;text-align:center;line-height:1.6">
+      <span class="chip violet">admin</span> full management &amp; settings<br>
+      <span class="chip green">user</span> read-only dashboard &amp; events
     </div>
   </div>
 </div>
 
-<div class="wrap" id="app" style="display:none">
-  <header>
-    <div style="flex:1">
-      <h1>&#128269; Network &amp; CCTV Monitor</h1>
-      <div class="sub">Network, DVR / NVR &amp; camera health — n8n + LibreChat connected</div>
+<div id="app">
+<div class="shell">
+  <!-- sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brandmark"><svg><use href="#i-radar"/></svg></div>
+      <div><b>Network &amp; CCTV</b><span>Monitor · v2.0</span></div>
     </div>
-    <span class="badge"><span id="livedot" style="width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--gray);margin-right:5px"></span><span id="livecheck">starting...</span></span>
-    <span class="badge" id="whoami">?</span>
-    <button class="btn small secondary" onclick="doLogout()">Sign out</button>
-  </header>
-
-  <nav>
-    <button data-tab="dash" class="active">Dashboard</button>
-    <button data-tab="devices">Devices</button>
-    <button data-tab="events">Events &amp; History</button>
-    <button data-tab="users" id="nav-users" style="display:none">Users</button>
-    <button data-tab="settings" id="nav-settings" style="display:none">Settings</button>
-  </nav>
-
-  <!-- DASHBOARD -->
-  <section id="tab-dash">
-    <div class="cards" id="cards"></div>
-    <div class="grid2">
-      <div class="panel">
-        <h2>Active alerts</h2>
-        <div id="alerts"><div class="empty">No active alerts</div></div>
-      </div>
-      <div class="panel">
-        <h2>Devices</h2>
-        <div class="tblwrap">
-        <table>
-          <thead><tr>
-            <th>Status</th><th>Device</th><th>IP</th><th>Type</th>
-            <th>Latency</th><th>Loss</th><th>Location</th><th>Checks</th>
-          </tr></thead>
-          <tbody id="devrows"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
-        </table>
-        </div>
-      </div>
+    <nav class="nav">
+      <div class="nav-label">Monitoring</div>
+      <button class="nav-item active" data-tab="dash"><svg><use href="#i-gauge"/></svg>Dashboard<span class="cnt" id="navcnt-dash"></span></button>
+      <button class="nav-item" data-tab="devices"><svg><use href="#i-server"/></svg>Devices<span class="cnt" id="navcnt-devices"></span></button>
+      <button class="nav-item" data-tab="events"><svg><use href="#i-activity"/></svg>Events &amp; History<span class="cnt" id="navcnt-events"></span></button>
+      <div class="nav-label" id="nav-admin-label">Administration</div>
+      <button class="nav-item" data-tab="users" id="nav-users" style="display:none"><svg><use href="#i-users"/></svg>Users</button>
+      <button class="nav-item" data-tab="settings" id="nav-settings" style="display:none"><svg><use href="#i-settings"/></svg>Settings</button>
+    </nav>
+    <div class="sidefoot">
+      <div class="avatar" id="avatar">?</div>
+      <div class="who" id="whoami"><b>—</b><span>—</span></div>
+      <button class="iconbtn" title="Sign out" onclick="doLogout()"><svg><use href="#i-logout"/></svg></button>
     </div>
-  </section>
+  </aside>
+  <div id="scrim" onclick="toggleSidebar(false)"></div>
 
-  <!-- DEVICES -->
-  <section id="tab-devices" style="display:none">
-    <div class="panel">
-      <div class="toolbar">
-        <button class="btn" id="btn-adddev" onclick="openAddModal()">+ Add device</button>
-        <button class="btn secondary" id="btn-scan" onclick="openScanModal()">Scan network</button>
-        <span class="spacer"></span>
-        <span class="muted" id="devcount"></span>
+  <!-- main -->
+  <div class="main">
+    <div class="topbar">
+      <button class="iconbtn hamburger" onclick="toggleSidebar()"><svg><use href="#i-menu"/></svg></button>
+      <div class="pagetitle">
+        <h1 id="pagetitle-h">Dashboard</h1>
+        <p id="pagetitle-p">Live overview of your infrastructure</p>
       </div>
-      <div class="tblwrap">
-      <table>
-        <thead><tr>
-          <th>Name</th><th>IP</th><th>Type</th><th>Brand</th><th>Location</th>
-          <th>Client</th><th>Interval</th><th>Status</th><th id="th-actions">Actions</th>
-        </tr></thead>
-        <tbody id="mgrrows"></tbody>
-      </table>
-      </div>
+      <span class="livepill" id="livepill"><span class="dot" id="livedot"></span><span class="txt" id="livecheck">starting…</span></span>
     </div>
-  </section>
 
-  <!-- EVENTS -->
-  <section id="tab-events" style="display:none">
-    <div class="panel">
-      <div class="toolbar">
-        <select id="f_sev" onchange="loadEvents()">
-          <option value="">All severities</option>
-          <option value="critical">Critical</option>
-          <option value="warning">Warning</option>
-          <option value="info">Info</option>
-        </select>
-        <select id="f_cat" onchange="loadEvents()">
-          <option value="">All categories</option>
-          <option value="device_offline">Device offline</option>
-          <option value="device_online">Device online</option>
-          <option value="hdd">HDD</option>
-          <option value="camera">Camera</option>
-          <option value="recording">Recording</option>
-          <option value="dvr_unreachable">DVR unreachable</option>
-          <option value="resolved">Resolved</option>
-          <option value="system">System</option>
-        </select>
-        <input id="f_search" placeholder="Search messages..." oninput="loadEvents()">
-        <span class="spacer"></span>
-        <a class="btn secondary" id="csvlink" href="/api/events.csv">Export CSV</a>
-        <button class="btn danger" id="btn-clearev" onclick="clearEvents()">Clear history</button>
-      </div>
-      <div id="events" class="tblwrap"><div class="empty">Loading...</div></div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="tab-dash">
+        <div class="cards" id="cards"></div>
+        <div class="grid2">
+          <div class="panel anim anim-2">
+            <h2><svg><use href="#i-bell"/></svg>Active alerts</h2>
+            <div id="alerts"></div>
+          </div>
+          <div class="panel anim anim-3">
+            <h2><svg><use href="#i-server"/></svg>Devices</h2>
+            <div class="tblwrap">
+            <table>
+              <thead><tr>
+                <th>Status</th><th>Device</th><th>IP</th><th>Type</th>
+                <th>Latency</th><th>Loss</th><th>Location</th><th>Checks</th>
+              </tr></thead>
+              <tbody id="devrows"><tr><td colspan="8" class="empty" style="border:none">Loading…</td></tr></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEVICES -->
+      <section id="tab-devices" style="display:none">
+        <div class="panel anim anim-1">
+          <div class="toolbar">
+            <button class="btn" id="btn-adddev" onclick="openAddModal()"><svg><use href="#i-plus"/></svg>Add device</button>
+            <button class="btn secondary" id="btn-scan" onclick="openScanModal()"><svg><use href="#i-scan"/></svg>Scan network</button>
+            <span class="spacer"></span>
+            <span class="muted" id="devcount"></span>
+          </div>
+          <div class="tblwrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>IP</th><th>Type</th><th>Brand</th><th>Location</th>
+              <th>Client</th><th>Interval</th><th>Status</th><th id="th-actions">Actions</th>
+            </tr></thead>
+            <tbody id="mgrrows"></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="tab-events" style="display:none">
+        <div class="panel anim anim-1">
+          <div class="toolbar">
+            <select id="f_sev" onchange="loadEvents()">
+              <option value="">All severities</option>
+              <option value="critical">Critical</option>
+              <option value="warning">Warning</option>
+              <option value="info">Info</option>
+            </select>
+            <select id="f_cat" onchange="loadEvents()">
+              <option value="">All categories</option>
+              <option value="device_offline">Device offline</option>
+              <option value="device_online">Device online</option>
+              <option value="hdd">HDD</option>
+              <option value="camera">Camera</option>
+              <option value="recording">Recording</option>
+              <option value="dvr_unreachable">DVR unreachable</option>
+              <option value="resolved">Resolved</option>
+              <option value="system">System</option>
+            </select>
+            <input id="f_search" placeholder="Search messages…" style="flex:1;min-width:160px" oninput="loadEvents()">
+            <span class="spacer"></span>
+            <a class="btn secondary" id="csvlink" href="/api/events.csv"><svg><use href="#i-download"/></svg>Export CSV</a>
+            <button class="btn danger" id="btn-clearev" onclick="clearEvents()"><svg><use href="#i-trash"/></svg>Clear history</button>
+          </div>
+          <div id="events" class="tblwrap"></div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="tab-users" style="display:none">
+        <div class="panel anim anim-1">
+          <h2><svg><use href="#i-users"/></svg>User accounts</h2>
+          <div class="toolbar">
+            <button class="btn" onclick="openUserModal()"><svg><use href="#i-plus"/></svg>Add user</button>
+            <span class="spacer"></span>
+            <span class="muted" style="font-size:12px">admin = manage devices / settings / users · user = read-only view</span>
+          </div>
+          <div class="tblwrap">
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="userrows"></tbody>
+          </table>
+          </div>
+        </div>
+        <div class="panel anim anim-2">
+          <h2><svg><use href="#i-lock"/></svg>My account — change password</h2>
+          <div class="frow" style="max-width:640px">
+            <div><label>Current password</label><input type="password" id="pw_cur" style="width:100%"></div>
+            <div><label>New password (min 6 chars)</label><input type="password" id="pw_new" style="width:100%"></div>
+          </div>
+          <button class="btn" style="margin-top:14px" onclick="changeMyPassword()"><svg><use href="#i-check"/></svg>Change password</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" style="display:none">
+        <div class="grid3">
+          <div class="panel anim anim-1">
+            <h2><svg><use href="#i-settings"/></svg>Monitoring</h2>
+            <div class="frow">
+              <div><label>Default ping interval (s)</label><input type="number" id="s_interval" style="width:100%"></div>
+              <div><label>DVR/NVR detail interval (s)</label><input type="number" id="s_dvrint" style="width:100%"></div>
+            </div>
+            <div class="frow">
+              <div><label>HDD warning at (%)</label><input type="number" id="s_hddwarn" style="width:100%"></div>
+              <div><label>HDD critical at (%)</label><input type="number" id="s_hddcrit" style="width:100%"></div>
+            </div>
+            <div class="frow">
+              <div><label>Re-alert after (min)</label><input type="number" id="s_renotify" style="width:100%"></div>
+              <div><label>History retention (days)</label><input type="number" id="s_retention" style="width:100%"></div>
+            </div>
+            <div class="frow">
+              <div><label>Failed pings before OFFLINE</label><input type="number" id="s_offthresh" style="width:100%"></div>
+              <div><label>Successful pings before ONLINE</label><input type="number" id="s_onthresh" style="width:100%"></div>
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn" onclick="saveSettings()"><svg><use href="#i-check"/></svg>Save monitoring settings</button>
+            </div>
+          </div>
+
+          <div class="panel anim anim-2">
+            <h2><svg><use href="#i-bell"/></svg>Notifications — n8n webhook</h2>
+            <div class="checkline"><input type="checkbox" id="n_n8n"><label for="n_n8n">Send every alert to my n8n webhook</label></div>
+            <label>Webhook URL (n8n Webhook node, POST)</label>
+            <input id="n_url" style="width:100%" placeholder="https://n8n.example.com/webhook/cctv-alerts">
+            <label>Optional token header (X-Webhook-Token)</label>
+            <input id="n_token" style="width:100%" placeholder="secret-token">
+            <label>Notify me from severity</label>
+            <select id="n_minsev" style="width:100%">
+              <option value="info">Info (every event, incl. back-online)</option>
+              <option value="warning">Warning and critical</option>
+              <option value="critical">Critical only</option>
+            </select>
+            <div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap">
+              <button class="btn" onclick="saveNotify()"><svg><use href="#i-check"/></svg>Save</button>
+              <button class="btn secondary" onclick="testNotify()"><svg><use href="#i-zap"/></svg>Send test alert</button>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:14px;line-height:1.6">
+              Email, Telegram, Slack… are handled by your n8n workflow — it receives JSON:
+              <code>severity</code>, <code>message</code>, <code>summary</code>.
+            </div>
+          </div>
+
+          <div class="panel anim anim-3">
+            <h2><svg><use href="#i-plug"/></svg>Integrations — n8n &amp; LibreChat</h2>
+            <div class="kv" style="margin-bottom:16px">
+              <div class="k">Inbound API key</div><div><code id="apikey">…</code></div>
+              <div class="k">Header to use</div><div><code>X-API-Key: &lt;key&gt;</code> or <code>Authorization: Bearer &lt;key&gt;</code></div>
+            </div>
+            <div class="seglist" style="margin-bottom:14px">
+              <span class="chip violet">n8n: HTTP Request node</span>
+              <span class="chip blue">LibreChat: Agent Actions</span>
+            </div>
+            <p class="muted" style="font-size:12.5px;line-height:1.65;margin:0 0 14px">
+              <b style="color:var(--text-2)">n8n</b> — call <code>/api/external/status</code> or
+              <code>/api/external/events</code> with the header above; outbound alerts are pushed
+              to your webhook automatically.<br>
+              <b style="color:var(--text-2)">LibreChat</b> — add an Agent Action with the OpenAPI spec
+              <a href="/api/external/openapi.json" target="_blank"><code>/api/external/openapi.json</code></a>
+              and the same API key, then ask “which devices are offline?”.
+            </p>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <button class="btn secondary" onclick="copyApiKey()"><svg><use href="#i-copy"/></svg>Copy API key</button>
+              <a class="btn secondary" href="/api/external/openapi.json" target="_blank"><svg><use href="#i-info"/></svg>Open OpenAPI spec</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
-  </section>
-
-  <!-- USERS (admin) -->
-  <section id="tab-users" style="display:none">
-    <div class="panel">
-      <div class="toolbar">
-        <button class="btn" onclick="openUserModal()">+ Add user</button>
-        <span class="spacer"></span>
-        <span class="muted">admin = manage devices/settings/users · user = read-only view</span>
-      </div>
-      <div class="tblwrap">
-      <table>
-        <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
-        <tbody id="userrows"></tbody>
-      </table>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>My account — change password</h2>
-      <div class="frow">
-        <div><label>Current password</label><input type="password" id="pw_cur"></div>
-        <div><label>New password (min 6 chars)</label><input type="password" id="pw_new"></div>
-      </div>
-      <button class="btn" style="margin-top:12px" onclick="changeMyPassword()">Change password</button>
-    </div>
-  </section>
-
-  <!-- SETTINGS (admin) -->
-  <section id="tab-settings" style="display:none">
-    <div class="grid2">
-      <div class="panel">
-        <h2>Monitoring</h2>
-        <div class="frow">
-          <div><label>Default ping interval (s)</label><input type="number" id="s_interval"></div>
-          <div><label>DVR/NVR detail interval (s)</label><input type="number" id="s_dvrint"></div>
-        </div>
-        <div class="frow3">
-          <div><label>HDD warning at (%)</label><input type="number" id="s_hddwarn"></div>
-          <div><label>HDD critical at (%)</label><input type="number" id="s_hddcrit"></div>
-          <div><label>Re-alert after (min)</label><input type="number" id="s_renotify"></div>
-        </div>
-        <div class="frow">
-          <div><label>Failed pings before OFFLINE</label><input type="number" id="s_offthresh"></div>
-          <div><label>Successful pings before ONLINE</label><input type="number" id="s_onthresh"></div>
-        </div>
-        <div><label>History retention (days)</label><input type="number" id="s_retention" style="width:100%"></div>
-        <div class="mfoot" style="justify-content:flex-start">
-          <button class="btn" onclick="saveSettings()">Save monitoring settings</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Notifications — n8n webhook</h2>
-        <div class="checkline"><label style="display:inline"><input type="checkbox" id="n_n8n"> Send every alert to my n8n webhook</label></div>
-        <label>Webhook URL (n8n Webhook node, POST)</label>
-        <input id="n_url" style="width:100%" placeholder="https://n8n.example.com/webhook/cctv-alerts">
-        <label>Optional token header (X-Webhook-Token)</label>
-        <input id="n_token" style="width:100%" placeholder="secret-token">
-        <label>Notify me from severity</label>
-        <select id="n_minsev">
-          <option value="info">Info (every event, incl. back-online)</option>
-          <option value="warning">Warning and critical</option>
-          <option value="critical">Critical only</option>
-        </select>
-        <div class="mfoot" style="justify-content:space-between">
-          <button class="btn" onclick="saveNotify()">Save notification settings</button>
-          <button class="btn secondary" onclick="testNotify()">Send test alert</button>
-        </div>
-        <div class="muted" style="font-size:12px;margin-top:10px">
-          Email, Telegram, Slack... are handled by your n8n workflow (it receives JSON: severity, message, summary).
-        </div>
-      </div>
-
-      <div class="panel" style="grid-column:1/-1">
-        <h2>Integrations — n8n &amp; LibreChat</h2>
-        <div class="kv" style="margin-bottom:14px">
-          <div class="k">Inbound API key</div><div><code id="apikey">...</code></div>
-          <div class="k">Header to use</div><div><code>X-API-Key: &lt;your key&gt;</code> (or <code>Authorization: Bearer &lt;key&gt;</code>)</div>
-        </div>
-        <p style="font-size:13px" class="muted">
-          <b>n8n</b>: use an HTTP Request node on <code>/api/external/status</code> or <code>/api/external/events</code> with the header above.
-          Outbound alerts are pushed to your n8n webhook automatically.<br>
-          <b>LibreChat</b>: add an Agent Action with the OpenAPI spec
-          <a href="/api/external/openapi.json" target="_blank">/api/external/openapi.json</a>
-          and the same API key — the assistant can then answer questions like "which devices are offline?".
-        </p>
-        <div class="toolbar">
-          <button class="btn secondary" onclick="copyApiKey()">Copy API key</button>
-          <a class="btn secondary" href="/api/external/openapi.json" target="_blank">Open OpenAPI spec</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  </div>
+</div>
 </div>
 
 <!-- DEVICE MODAL -->
 <div class="modal" id="devmodal">
   <div class="modalbox">
     <h3 id="devmodaltitle">Add device</h3>
+    <div class="msub">Real probes only — values the device does not expose are shown as “not supported”.</div>
     <div class="frow">
-      <div><label>Name *</label><input id="d_name" placeholder="Office NVR"></div>
-      <div><label>IP address *</label><input id="d_ip" placeholder="192.168.1.10"></div>
+      <div><label>Name *</label><input id="d_name" style="width:100%" placeholder="Office NVR"></div>
+      <div><label>IP address *</label><input id="d_ip" style="width:100%" placeholder="192.168.1.10"></div>
     </div>
     <div class="frow">
       <div><label>Type</label>
-        <select id="d_type">
+        <select id="d_type" style="width:100%">
           <option value="generic">Network device / PC</option>
           <option value="camera">IP camera</option>
           <option value="dvr">DVR</option>
@@ -336,7 +586,7 @@ code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;pad
           <option value="server">Server</option>
         </select></div>
       <div><label>Brand / API</label>
-        <select id="d_brand">
+        <select id="d_brand" style="width:100%">
           <option value="auto">Auto-detect (Hikvision / Dahua / ONVIF)</option>
           <option value="hikvision">Hikvision (ISAPI)</option>
           <option value="dahua">Dahua (HTTP CGI)</option>
@@ -344,25 +594,25 @@ code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;pad
         </select></div>
     </div>
     <div class="frow">
-      <div><label>HTTP port (ISAPI/CGI)</label><input type="number" id="d_httpport" placeholder="80"></div>
-      <div><label>Location</label><input id="d_loc" placeholder="Main office"></div>
+      <div><label>HTTP port (ISAPI / CGI)</label><input type="number" id="d_httpport" style="width:100%" placeholder="80"></div>
+      <div><label>Location</label><input id="d_loc" style="width:100%" placeholder="Main office"></div>
     </div>
     <div class="frow">
-      <div><label>Client</label><input id="d_client" placeholder="Acme Ltd"></div>
-      <div><label>Ping interval (s, blank = default)</label><input type="number" id="d_interval"></div>
+      <div><label>Client</label><input id="d_client" style="width:100%" placeholder="Acme Ltd"></div>
+      <div><label>Ping interval (s, blank = default)</label><input type="number" id="d_interval" style="width:100%"></div>
     </div>
     <div class="frow">
-      <div><label>DVR detail interval (s, blank = default)</label><input type="number" id="d_dvrint"></div>
-      <div><label>Extra TCP ports (comma sep.)</label><input id="d_tcpports" placeholder="80,554,8000"></div>
+      <div><label>DVR detail interval (s, blank = default)</label><input type="number" id="d_dvrint" style="width:100%"></div>
+      <div><label>Extra TCP ports (comma sep.)</label><input id="d_tcpports" style="width:100%" placeholder="80,554,8000"></div>
     </div>
     <div class="frow">
-      <div><label>Username (DVR/API)</label><input id="d_user" placeholder="admin"></div>
-      <div><label>Password (leave blank to keep)</label><input type="password" id="d_pass"></div>
+      <div><label>Username (DVR / API)</label><input id="d_user" style="width:100%" placeholder="admin"></div>
+      <div><label>Password (leave blank to keep)</label><input type="password" id="d_pass" style="width:100%"></div>
     </div>
-    <div class="checkline"><label style="display:inline"><input type="checkbox" id="d_alertoff" checked> Alert when this device goes offline</label></div>
+    <div class="checkline"><input type="checkbox" id="d_alertoff" checked><label for="d_alertoff">Alert when this device goes offline</label></div>
     <div class="mfoot">
-      <button class="btn secondary" onclick="closeModal('devmodal')">Cancel</button>
-      <button class="btn" onclick="saveDevice()">Save device</button>
+      <button class="btn ghost" onclick="closeModal('devmodal')">Cancel</button>
+      <button class="btn" onclick="saveDevice()"><svg><use href="#i-check"/></svg>Save device</button>
     </div>
   </div>
 </div>
@@ -371,13 +621,13 @@ code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;pad
 <div class="modal" id="scanmodal">
   <div class="modalbox">
     <h3>Scan local network</h3>
-    <div class="muted" style="margin-bottom:10px">Pings every address of your local /24 subnet and reads the ARP table for MAC addresses. Only real replies are shown.</div>
+    <div class="msub">Pings every address of your local /24 subnet and reads the ARP table for MAC addresses. Only real replies are shown.</div>
     <div class="pbar"><div id="scanbar"></div></div>
     <div class="muted" id="scanstatus">Idle</div>
-    <div class="tblwrap" id="scanresults" style="max-height:300px;overflow-y:auto;margin-top:10px"></div>
+    <div class="tblwrap" id="scanresults" style="max-height:300px;overflow-y:auto;margin-top:12px"></div>
     <div class="mfoot">
-      <button class="btn secondary" onclick="closeModal('scanmodal')">Close</button>
-      <button class="btn" onclick="startScan()">Start scan</button>
+      <button class="btn ghost" onclick="closeModal('scanmodal')">Close</button>
+      <button class="btn" onclick="startScan()"><svg><use href="#i-scan"/></svg>Start scan</button>
     </div>
   </div>
 </div>
@@ -386,18 +636,20 @@ code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;pad
 <div class="modal" id="detailmodal">
   <div class="modalbox">
     <h3 id="detailtitle"></h3>
+    <div class="msub">Live state + last 24 h statistics</div>
     <div id="detailbody"></div>
     <div class="mfoot">
-      <button class="btn secondary" onclick="closeModal('detailmodal')">Close</button>
-      <button class="btn" id="btn-checknow" onclick="checkNow()">Check now</button>
+      <button class="btn ghost" onclick="closeModal('detailmodal')">Close</button>
+      <button class="btn" id="btn-checknow" onclick="checkNow()"><svg><use href="#i-refresh"/></svg>Check now</button>
     </div>
   </div>
 </div>
 
 <!-- USER MODAL -->
 <div class="modal" id="usermodal">
-  <div class="modalbox" style="max-width:460px">
+  <div class="modalbox" style="max-width:470px">
     <h3>Add user</h3>
+    <div class="msub">Users sign in with their own credentials; roles control what they can manage.</div>
     <label>Username</label><input id="u_name" style="width:100%">
     <label>Password (min 6 chars)</label><input type="password" id="u_pass" style="width:100%">
     <label>Role</label>
@@ -405,16 +657,15 @@ code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;pad
       <option value="user">user — read-only dashboard &amp; events</option>
       <option value="admin">admin — full management</option>
     </select>
-    <div class="checkline"><label style="display:inline"><input type="checkbox" id="u_mustchange" checked> Ask to change password at next login</label></div>
+    <div class="checkline"><input type="checkbox" id="u_mustchange" checked><label for="u_mustchange">Ask to change password at next login</label></div>
     <div class="mfoot">
-      <button class="btn secondary" onclick="closeModal('usermodal')">Cancel</button>
-      <button class="btn" onclick="saveUser()">Create user</button>
+      <button class="btn ghost" onclick="closeModal('usermodal')">Cancel</button>
+      <button class="btn" onclick="saveUser()"><svg><use href="#i-plus"/></svg>Create user</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast" style="display:none"></div>
-
+<div id="toast" class="toast"></div>
 <script>
 "use strict";
 let STATUS = null;
@@ -434,6 +685,15 @@ const fmtAgo = ts => {
   return Math.round(d / 86400) + " d ago";
 };
 const isAdmin = () => ME && ME.role === "admin";
+const ico = (name, cls) => '<svg class="' + (cls || "") + '"><use href="#i-' + name + '"/></svg>';
+
+const TAB_META = {
+  dash: ["Dashboard", "Live overview of your infrastructure"],
+  devices: ["Devices", "Add, edit and manage everything you monitor"],
+  events: ["Events & History", "Full alert timeline with filters and CSV export"],
+  users: ["Users", "Accounts and roles — admin manages, user observes"],
+  settings: ["Settings", "Monitoring thresholds, notifications and integrations"],
+};
 
 function toast(msg, cls) {
   const t = document.getElementById("toast");
@@ -477,15 +737,16 @@ async function doLogout() {
 }
 
 async function boot() {
-  try {
-    ME = await api("/api/me");
-  } catch { return; }
+  try { ME = await api("/api/me"); } catch { return; }
   document.getElementById("login").style.display = "none";
-  document.getElementById("app").style.display = "";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("avatar").textContent = (ME.username[0] || "?").toUpperCase();
   document.getElementById("whoami").innerHTML =
-    '<b>' + esc(ME.username) + '</b> · ' + (isAdmin() ? '<span style="color:var(--orange)">admin</span>' : '<span style="color:var(--green)">user</span>');
+    "<b>" + esc(ME.username) + "</b><span>" +
+    (isAdmin() ? '<span style="color:#c4b5fd">admin</span>' : '<span style="color:#34d399">user</span>') + "</span>";
   document.getElementById("nav-users").style.display = isAdmin() ? "" : "none";
   document.getElementById("nav-settings").style.display = isAdmin() ? "" : "none";
+  document.getElementById("nav-admin-label").style.display = isAdmin() ? "" : "none";
   document.getElementById("btn-adddev").style.display = isAdmin() ? "" : "none";
   document.getElementById("btn-scan").style.display = isAdmin() ? "" : "none";
   document.getElementById("th-actions").style.display = isAdmin() ? "" : "none";
@@ -498,17 +759,36 @@ async function boot() {
 
 // ------------------------------------------------------------------ tabs
 let tab = "dash";
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === b));
   ["dash","devices","events","users","settings"].forEach(t => {
     const el = document.getElementById("tab-" + t);
     if (el) el.style.display = (t === tab ? "" : "none");
   });
+  const meta = TAB_META[tab] || [tab, ""];
+  document.getElementById("pagetitle-h").textContent = meta[0];
+  document.getElementById("pagetitle-p").textContent = meta[1];
+  toggleSidebar(false);
+  // re-trigger entrance animation
+  const sec = document.getElementById("tab-" + tab);
+  if (sec) {
+    sec.classList.remove("anim");
+    void sec.offsetWidth;
+    sec.classList.add("anim");
+  }
   if (tab === "events") loadEvents();
   if (tab === "settings" && isAdmin()) loadSettings();
   if (tab === "users" && isAdmin()) loadUsers();
 });
+
+function toggleSidebar(force) {
+  const sb = document.getElementById("sidebar");
+  const sc = document.getElementById("scrim");
+  const open = force !== undefined ? force : !sb.classList.contains("open");
+  sb.classList.toggle("open", open);
+  sc.classList.toggle("show", open);
+}
 
 // ------------------------------------------------------------------ status
 async function refreshStatus() {
@@ -520,17 +800,22 @@ async function refreshStatus() {
     renderAlerts();
     renderMgrTable();
     document.getElementById("livecheck").textContent = "updated " + new Date().toLocaleTimeString();
-    document.getElementById("livedot").style.background = "var(--green)";
+    document.getElementById("livepill").classList.remove("err");
+    const s = STATUS.summary;
+    const evBadge = document.getElementById("navcnt-events");
+    if (s.active_warnings > 0) {
+      evBadge.style.display = ""; evBadge.textContent = s.active_warnings;
+    } else evBadge.style.display = "none";
   } catch (e) {
-    document.getElementById("livedot").style.background = "var(--red)";
+    document.getElementById("livepill").classList.add("err");
     document.getElementById("livecheck").textContent = "server unreachable";
   }
 }
 
 function levelDot(status) {
-  let cls = "gray";
+  let cls = "";
   if (String(status).startsWith("online")) cls = "green";
-  else if (status === "offline") cls = "red pulse";
+  else if (status === "offline") cls = "red";
   else if (status === "pending") cls = "orange";
   return '<span class="dot ' + cls + '"></span>';
 }
@@ -564,16 +849,26 @@ function recChip(d) {
 
 function renderCards() {
   const s = STATUS.summary, h = s.hdd;
+  const hddState = h.critical ? ["c-red", "FAIL"] : h.warning ? ["c-orange", "WARN"] : ["c-green", "OK"];
   document.getElementById("cards").innerHTML = `
-    <div class="card blue"><div class="lbl">Total devices</div><div class="num">${s.total_devices}</div></div>
-    <div class="card green"><div class="lbl">Online</div><div class="num">${s.online}</div></div>
-    <div class="card red"><div class="lbl">Offline</div><div class="num">${s.offline}</div></div>
-    <div class="card blue"><div class="lbl">DVRs / NVRs</div><div class="num">${s.dvr_total}</div></div>
-    <div class="card orange"><div class="lbl">Active warnings</div><div class="num">${s.active_warnings}</div></div>
-    <div class="card ${h.critical ? "red" : "green"}"><div class="lbl">HDD health</div>
-      <div class="num">${h.critical ? "FAIL" : (h.warning ? "WARN" : "OK")}</div>
-      <div class="hddline">ok <b>${h.ok}</b> · warn <b>${h.warning}</b> · fail <b>${h.critical}</b> · n/a <b>${h.unsupported + h.unknown}</b></div>
-    </div>`;
+    <div class="card c-blue anim anim-1"><div class="ic"><svg><use href="#i-server"/></svg></div>
+      <div class="lbl">Total devices</div><div class="num">${s.total_devices}</div>
+      <div class="hint">${s.dvr_total} DVR / NVR</div></div>
+    <div class="card c-green anim anim-2"><div class="ic"><svg><use href="#i-check"/></svg></div>
+      <div class="lbl">Online</div><div class="num">${s.online}</div>
+      <div class="hint">responding to probes</div></div>
+    <div class="card c-red anim anim-3"><div class="ic"><svg><use href="#i-x"/></svg></div>
+      <div class="lbl">Offline</div><div class="num">${s.offline}</div>
+      <div class="hint">no reply from probes</div></div>
+    <div class="card c-orange anim anim-4"><div class="ic"><svg><use href="#i-alert"/></svg></div>
+      <div class="lbl">Active warnings</div><div class="num">${s.active_warnings}</div>
+      <div class="hint">${s.critical_active} critical</div></div>
+    <div class="card ${hddState[0]} anim anim-5"><div class="ic"><svg><use href="#i-hdd"/></svg></div>
+      <div class="lbl">HDD health</div><div class="num">${hddState[1]}</div>
+      <div class="hddline">ok <b>${h.ok}</b> · warn <b>${h.warning}</b> · fail <b>${h.critical}</b> · n/a <b>${h.unsupported + h.unknown}</b></div></div>
+    <div class="card c-violet anim anim-6"><div class="ic"><svg><use href="#i-activity"/></svg></div>
+      <div class="lbl">Devices alerting</div><div class="num">${s.devices_alerting}</div>
+      <div class="hint">with at least one active alert</div></div>`;
 }
 
 function renderDeviceTable() {
@@ -583,22 +878,24 @@ function renderDeviceTable() {
       <td>${levelDot(d.status)} ${esc(d.status)}</td>
       <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
       <td><span class="chip blue">${esc(d.type)}</span></td>
-      <td>${d.latency_ms != null ? d.latency_ms + " ms" : "-"}</td>
-      <td>${d.loss_pct != null ? d.loss_pct + "%" : "-"}</td>
-      <td class="muted">${loc || "-"}</td>
+      <td>${d.latency_ms != null ? d.latency_ms + " ms" : '<span class="muted">—</span>'}</td>
+      <td>${d.loss_pct != null ? d.loss_pct + "%" : '<span class="muted">—</span>'}</td>
+      <td class="muted">${loc || "—"}</td>
       <td>${hddChip(d)} ${camChip(d)} ${recChip(d)}</td>
     </tr>`;
-  }).join("") || '<tr><td colspan="8" class="empty">No devices yet</td></tr>';
+  }).join("") || '<tr><td colspan="8" class="empty" style="border:none">No devices yet — add your first one in the Devices tab</td></tr>';
 }
 
 function renderAlerts() {
   const list = (STATUS.summary.alerts || []);
   document.getElementById("alerts").innerHTML = list.length ? list.map(a => `
     <div class="alertitem ${a.severity}">
-      <span class="tag chip ${a.severity === "critical" ? "red" : "orange"}">${esc(a.severity)}</span>
-      <span class="msg">${esc(a.message)}</span>
-      <span class="time">${fmtAgo(a.since)}</span>
-    </div>`).join("") : '<div class="empty">No active alerts</div>';
+      <div class="ahead">
+        <span class="chip ${a.severity === "critical" ? "red" : "orange"}">${esc(a.severity)}</span>
+        <span class="muted" style="font-size:11px">${fmtAgo(a.since)}</span>
+      </div>
+      <div class="msg">${esc(a.message)}</div>
+    </div>`).join("") : '<div class="empty">No active alerts — everything is calm</div>';
 }
 
 function renderMgrTable() {
@@ -607,14 +904,14 @@ function renderMgrTable() {
     <tr>
       <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
       <td><span class="chip blue">${esc(d.type)}</span></td>
-      <td>${esc(d.brand || "auto")}${d.detected_brand ? ' <span class="muted">(detected: ' + esc(d.detected_brand) + ")</span>" : ""}</td>
-      <td>${esc(d.location || "-")}</td><td>${esc(d.client || "-")}</td>
-      <td>${d.interval ? d.interval + "s" : "default"}</td>
+      <td><span class="chip violet">${esc(d.brand || "auto")}</span>${d.detected_brand ? ' <span class="muted" style="font-size:11px">→ ' + esc(d.detected_brand) + "</span>" : ""}</td>
+      <td>${esc(d.location || "—")}</td><td>${esc(d.client || "—")}</td>
+      <td>${d.interval ? d.interval + "s" : '<span class="muted">default</span>'}</td>
       <td>${levelDot(d.status)} ${esc(d.status)}</td>
       <td>${admin ? `
-        <button class="btn small secondary" onclick="checkNow('${d.id}')">Check</button>
-        <button class="btn small secondary" onclick="openEditModal('${d.id}')">Edit</button>
-        <button class="btn small danger" onclick="delDevice('${d.id}', '${esc(d.name)}')">Delete</button>` : "-"}</td>
+        <button class="btn small secondary" title="Check now" onclick="checkNow('${d.id}')">${ico("refresh")}Check</button>
+        <button class="btn small secondary" title="Edit" onclick="openEditModal('${d.id}')">${ico("edit")}Edit</button>
+        <button class="btn small danger" title="Delete" onclick="delDevice('${d.id}', '${esc(d.name)}')">${ico("trash")}</button>` : '<span class="muted">—</span>'}</td>
     </tr>`).join("");
   document.getElementById("devcount").textContent = STATUS.devices.length + " device(s)";
 }
@@ -628,52 +925,52 @@ async function openDetail(id) {
     const info = st.info || {}, stats = d.stats || {};
     let html = `<div class="kv">
       <div class="k">Status</div><div>${levelDot(st.status)} ${esc(st.status)}</div>
-      <div class="k">IP address</div><div>${esc(st.ip)}</div>
-      <div class="k">Type / brand</div><div>${esc(st.type)} / ${esc(st.brand || "auto")}</div>
+      <div class="k">IP address</div><div><code>${esc(st.ip)}</code></div>
+      <div class="k">Type / brand</div><div>${esc(st.type)} / ${esc(st.brand || "auto")}${st.detected_brand ? " (detected: " + esc(st.detected_brand) + ")" : ""}</div>
       ${info.model ? '<div class="k">Model</div><div>' + esc(info.model) + "</div>" : ""}
       ${info.serial ? '<div class="k">Serial</div><div>' + esc(info.serial) + "</div>" : ""}
       ${info.firmware ? '<div class="k">Firmware</div><div>' + esc(info.firmware) + "</div>" : ""}
-      <div class="k">Location / client</div><div>${esc([st.location, st.client].filter(Boolean).join(" / ") || "-")}</div>
+      <div class="k">Location / client</div><div>${esc([st.location, st.client].filter(Boolean).join(" / ") || "—")}</div>
       <div class="k">Last check</div><div>${fmtTime(st.last_check)}</div>
-      <div class="k">Latency / loss</div><div>${st.latency_ms != null ? st.latency_ms + " ms" : "-"} / ${st.loss_pct != null ? st.loss_pct + "%" : "-"}</div>
-      <div class="k">Uptime (24h)</div><div>${stats.uptime_pct != null ? stats.uptime_pct + "% (" + stats.samples + " checks)" : "no data yet"}</div>
+      <div class="k">Latency / loss</div><div>${st.latency_ms != null ? st.latency_ms + " ms" : "—"} / ${st.loss_pct != null ? st.loss_pct + "%" : "—"}</div>
+      <div class="k">Uptime (24h)</div><div>${stats.uptime_pct != null ? stats.uptime_pct + "% across " + stats.samples + " checks" : "no data yet"}</div>
       ${st.temperature ? '<div class="k">Temperature</div><div><span class="chip green">' + st.temperature.value_c + " °C</span></div>" : ""}
     </div>`;
     if (st.hdd && st.hdd.disks && st.hdd.disks.length) {
-      html += `<h2 style="margin-top:16px">HDD status</h2><div class="tblwrap"><table>
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("hdd")}HDD status</h2><div class="tblwrap"><table>
         <thead><tr><th>HDD</th><th>Status</th><th>Capacity</th><th>Free</th><th>Used</th></tr></thead><tbody>` +
         st.hdd.disks.map(x => `<tr>
           <td>${esc(x.name)}</td>
           <td><span class="chip ${x.level === "ok" ? "green" : x.level === "warning" ? "orange" : x.level === "critical" ? "red" : "gray"}">${esc(x.status)}</span></td>
-          <td>${x.capacity_gb != null ? x.capacity_gb + " GB" : "-"}</td>
-          <td>${x.free_gb != null ? x.free_gb + " GB" : "-"}</td>
-          <td>${x.used_pct != null ? x.used_pct + "%" : "-"}</td>
+          <td>${x.capacity_gb != null ? x.capacity_gb + " GB" : "—"}</td>
+          <td>${x.free_gb != null ? x.free_gb + " GB" : "—"}</td>
+          <td>${x.used_pct != null ? x.used_pct + "%" : "—"}</td>
         </tr>`).join("") + "</tbody></table></div>";
     }
     if (st.cameras && st.cameras.channels && st.cameras.channels.length) {
-      html += `<h2 style="margin-top:16px">Camera channels</h2><div class="tblwrap"><table>
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("cam")}Camera channels</h2><div class="tblwrap"><table>
         <thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead><tbody>` +
         st.cameras.channels.map(c => `<tr>
-          <td>${esc(c.id)}</td><td>${esc(c.name || "-")}</td>
+          <td>${esc(c.id)}</td><td>${esc(c.name || "—")}</td>
           <td><span class="chip ${c.level === "ok" ? "green" : c.level === "critical" ? "red" : "gray"}">${esc(c.status)}</span></td>
         </tr>`).join("") + "</tbody></table></div>";
     }
     if (st.recording && st.recording.total_channels != null) {
-      html += `<h2 style="margin-top:16px">Recording</h2>
-        <div class="chip ${st.recording.recording_channels > 0 ? "green" : "orange"}">
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("zap")}Recording</h2>
+        <div class="chip ${st.recording.recording_channels > 0 ? "green" : "orange"}" style="font-size:12px;padding:6px 14px">
         recording on ${st.recording.recording_channels} of ${st.recording.total_channels} channel(s)</div>`;
     }
     const uns = st.unsupported || {};
     if (Object.keys(uns).length) {
-      html += `<h2 style="margin-top:16px">Not supported by this device / API</h2>` +
-        Object.entries(uns).map(([k, v]) => `<div class="capline unsup">${esc(k)}: not available - ${esc(v)}</div>`).join("");
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("info")}Not supported by this device / API</h2>` +
+        Object.entries(uns).map(([k, v]) => `<div class="capline">${ico("info")}<span><b>${esc(k)}</b> — not available: ${esc(v)}</span></div>`).join("");
     }
     const alerts = (STATUS.summary.alerts || []).filter(a => a.device_id === id);
     if (alerts.length) {
-      html += `<h2 style="margin-top:16px">Active alerts</h2>` + alerts.map(a =>
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("bell")}Active alerts</h2>` + alerts.map(a =>
         `<div class="alertitem ${a.severity}"><span class="msg">${esc(a.message)}</span></div>`).join("");
     }
-    document.getElementById("detailtitle").textContent = st.name + " - details";
+    document.getElementById("detailtitle").textContent = st.name + " — details";
     document.getElementById("detailbody").innerHTML = html;
     document.getElementById("detailmodal").classList.add("open");
   } catch (e) { toast(e.message, "err"); }
@@ -759,7 +1056,7 @@ function openScanModal() {
 async function startScan() {
   try {
     document.getElementById("scanbar").style.width = "0%";
-    document.getElementById("scanstatus").textContent = "Scanning...";
+    document.getElementById("scanstatus").textContent = "Scanning…";
     await api("/api/discover", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
     pollScan();
   } catch (e) { toast(e.message, "err"); }
@@ -770,17 +1067,17 @@ async function pollScan() {
     const st = await api("/api/discover");
     document.getElementById("scanbar").style.width = st.progress + "%";
     document.getElementById("scanstatus").textContent = st.running
-      ? "Scanning... " + st.progress + "%"
+      ? "Scanning… " + st.progress + "%"
       : (st.results.length ? "Found " + st.results.length + " device(s)" : (st.error ? "Error: " + st.error : "Idle"));
     if (st.results.length) {
       document.getElementById("scanresults").innerHTML = `<table>
         <thead><tr><th>IP</th><th>Hostname</th><th>MAC</th><th>Latency</th><th></th></tr></thead><tbody>` +
         st.results.map(r => `<tr>
-          <td>${esc(r.ip)}</td>
-          <td class="muted">${esc(r.hostname || "-")}</td>
-          <td class="muted">${esc(r.mac || "-")}</td>
-          <td>${r.latency_ms != null ? r.latency_ms + " ms" : (r.online ? "-" : "ARP only (no ping reply)")}</td>
-          <td><button class="btn small" onclick='prefillAdd(${JSON.stringify(r)})'>Add</button></td>
+          <td><code>${esc(r.ip)}</code></td>
+          <td class="muted">${esc(r.hostname || "—")}</td>
+          <td class="muted">${esc(r.mac || "—")}</td>
+          <td>${r.latency_ms != null ? r.latency_ms + " ms" : (r.online ? "—" : "ARP only (no ping reply)")}</td>
+          <td><button class="btn small" onclick='prefillAdd(${JSON.stringify(r)})'>${ico("plus")}Add</button></td>
         </tr>`).join("") + "</tbody></table>";
     } else {
       document.getElementById("scanresults").innerHTML = '<div class="empty">No results yet</div>';
@@ -812,10 +1109,12 @@ async function loadEvents() {
     document.getElementById("events").innerHTML = (d.events || []).length ? d.events.map(e => `
       <div class="evt">
         <span class="time">${fmtTime(e.ts)}</span>
-        <span class="tag chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}">${esc(e.severity)}</span>
-        <span class="tag chip gray">${esc(e.category)}</span>
-        <span>${esc(e.message)}</span>
-      </div>`).join("") : '<div class="empty">No events match the filters</div>';
+        <span class="tags">
+          <span class="chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}">${esc(e.severity)}</span>
+          <span class="chip gray">${esc(e.category)}</span>
+        </span>
+        <span class="msg">${esc(e.message)}</span>
+      </div>`).join("") : '<div class="empty" style="margin:10px">No events match the filters</div>';
   } catch (e) { toast(e.message, "err"); }
 }
 async function clearEvents() {
@@ -832,11 +1131,13 @@ async function loadUsers() {
     document.getElementById("userrows").innerHTML = d.users.map(u => `
       <tr>
         <td><b>${esc(u.username)}</b>${u.mustChange ? ' <span class="chip orange">must change pw</span>' : ""}</td>
-        <td><span class="chip ${u.role === "admin" ? "orange" : "green"}">${esc(u.role)}</span></td>
+        <td><span class="chip ${u.role === "admin" ? "violet" : "green"}">${esc(u.role)}</span></td>
         <td class="muted">${fmtTime(u.created)}</td>
         <td>
-          ${ME.username !== u.username ? `<button class="btn small secondary" onclick="toggleRole('${u.id}','${u.role}')">${u.role === "admin" ? "Make user" : "Make admin"}</button>
-          <button class="btn small danger" onclick="delUser('${u.id}','${esc(u.username)}')">Delete</button>` : '<span class="muted">(you)</span>'}
+          ${ME.username !== u.username ? `
+            <button class="btn small secondary" onclick="toggleRole('${u.id}','${u.role}')">${u.role === "admin" ? "Make user" : "Make admin"}</button>
+            <button class="btn small danger" onclick="delUser('${u.id}','${esc(u.username)}')">${ico("trash")}</button>`
+          : '<span class="muted">(you)</span>'}
         </td>
       </tr>`).join("");
   } catch (e) { toast(e.message, "err"); }
