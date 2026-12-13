@@ -1,0 +1,15 @@
+{
+  "name": "portail-n8n-librechat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portail admin/user connecté à n8n et LibreChat",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

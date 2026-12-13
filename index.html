@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portail IA</title>
+<style>
+:root{--bg:#f3f4f6;--c:#fff;--t:#111827;--m:#6b7280;--b:#e5e7eb;--a:#2563eb;--ok:#16a34a;--ko:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--m:#94a3b8;--b:#334155}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.hide{display:none!important}button,input,select,textarea{font:inherit;padding:8px 12px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)}
+button{cursor:pointer}button.p{background:var(--a);color:#fff;border:0}
+#login{max-width:340px;margin:12vh auto;background:var(--c);padding:24px;border-radius:12px;border:1px solid var(--b)}
+#login input{width:100%;margin:6px 0}#err,#aerr{color:var(--ko);min-height:20px;font-size:13px}
+header{display:flex;gap:8px;align-items:center;padding:10px 20px;background:var(--c);border-bottom:1px solid var(--b);flex-wrap:wrap}
+header b{margin-right:auto}main{max-width:900px;margin:16px auto;padding:0 16px}
+.tab.on{background:var(--a);color:#fff;border-color:var(--a)}
+#log{height:55vh;overflow:auto;background:var(--c);border:1px solid var(--b);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-end;background:var(--a);color:#fff}.bot{align-self:flex-start;background:var(--bg)}
+#bar{display:flex;gap:8px;margin-top:10px}#bar textarea{flex:1;resize:none}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--b)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.s{color:var(--m);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row input,.row select{flex:1;min-width:130px}
+</style></head><body>
+<div id="login"><h2>Connexion</h2>
+<input id="u" placeholder="Identifiant" autocomplete="username">
+<input id="p" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<div id="err"></div><button class="p" style="width:100%" onclick="login()">Se connecter</button></div>
+
+<div id="app" class="hide">
+<header><b>Portail IA</b><span class="s" id="who"></span>
+<button class="tab on" data-t="chat">Assistant (n8n)</button><a id="lc" target="_blank" rel="noopener"><button>Ouvrir LibreChat ↗</button></a>
+<button class="tab hide" id="tadm" data-t="adm">Administration</button><button onclick="logout()">Déconnexion</button></header>
+<main>
+<section id="chat"><div id="log"></div>
+<div id="bar"><textarea id="msg" rows="2" placeholder="Votre message… (Entrée pour envoyer)"></textarea><button class="p" onclick="send()">Envoyer</button></div></section>
+<section id="adm" class="hide">
+<div class="card"><b>État des services</b> <button onclick="status()">Actualiser</button><div id="st" class="s">…</div></div>
+<div class="card"><b>Utilisateurs</b><table id="ut"></table>
+<div class="row"><input id="nu" placeholder="Identifiant"><input id="np" type="password" placeholder="Mot de passe (10+)"><select id="nr"><option value="user">user</option><option value="admin">admin</option></select></div>
+<div class="row"><input id="ne" placeholder="Email (LibreChat, optionnel)"><label class="s"><input id="nl" type="checkbox" style="padding:0"> Créer aussi dans LibreChat</label><button class="p" onclick="addUser()">Ajouter</button></div>
+<div id="aerr"></div></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),sid=crypto.randomUUID();
+const api=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','X-Requested-With':'portail'},body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Erreur '+r.status));return j};
+function show(me){$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=me.username+' ('+me.role+')';
+ if(me.librechatUrl)$('lc').href=me.librechatUrl;else $('lc').classList.add('hide');
+ if(me.role==='admin'){$('tadm').classList.remove('hide');status();users()}}
+async function login(){try{show(await api('/api/login','POST',{username:$('u').value,password:$('p').value}))}catch(e){$('err').textContent=e.message}}
+async function logout(){await api('/api/logout','POST');location.reload()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ ['chat','adm'].forEach(s=>$(s).classList.toggle('hide',s!==b.dataset.t))});
+function add(t,c){const d=document.createElement('div');d.className='m '+c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+async function send(){const t=$('msg').value.trim();if(!t)return;$('msg').value='';add(t,'me');const w=add('…','bot');
+ try{w.textContent=(await api('/api/chat','POST',{message:t,sessionId:sid})).reply}catch(e){w.textContent='⚠ '+e.message}}
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('p').addEventListener('keydown',e=>e.key==='Enter'&&login());
+const dot=(ok,cfg)=>`<span class=dot style="background:${!cfg?'#9ca3af':ok?'var(--ok)':'var(--ko)'}"></span>`;
+async function status(){try{const s=await api('/api/status');const L=(n,x)=>`<div>${dot(x.ok,x.configured)}${n} : ${!x.configured?'non configuré':x.ok?'OK':'injoignable '+(x.detail||'')}</div>`;
+ $('st').innerHTML=L('n8n',s.n8n)+L('LibreChat',s.librechat)+(s.workflows?'<div>Workflows : '+s.workflows.map(w=>(w.active?'🟢 ':'⚪ ')+w.name.replace(/[<>&]/g,'')).join(', ')+'</div>':s.workflowsError?'<div>API n8n : '+s.workflowsError+'</div>':'')}catch(e){$('st').textContent=e.message}}
+async function users(){const l=await api('/api/users');$('ut').innerHTML='<tr><th>Identifiant</th><th>Rôle</th><th></th></tr>';
+ l.forEach(u=>{const r=$('ut').insertRow();r.insertCell().textContent=u.username;r.insertCell().textContent=u.role+(u.seeded?' (env)':'');
+  const c=r.insertCell();if(!u.seeded){const b=document.createElement('button');b.textContent='Supprimer';b.onclick=async()=>{if(confirm('Supprimer '+u.username+' ?')){await api('/api/users/'+encodeURIComponent(u.username),'DELETE');users()}};c.append(b)}})}
+async function addUser(){$('aerr').textContent='';try{const r=await api('/api/users','POST',{username:$('nu').value,password:$('np').value,role:$('nr').value,email:$('ne').value,librechat:$('nl').checked});
+ $('aerr').style.color='var(--ok)';$('aerr').textContent='Utilisateur créé'+(r.librechat?' · LibreChat : '+r.librechat:'');$('nu').value=$('np').value='';users()}catch(e){$('aerr').style.color='var(--ko)';$('aerr').textContent=e.message}}
+api('/api/me').then(show).catch(()=>{});
+</script></body></html>
