@@ -189,8 +189,38 @@ function persistSoon(name) {
     persistTimers[name] = null;
     if (name === "events.json") writeJsonAtomic("events.json", events);
     if (name === "samples.json") writeJsonAtomic("samples.json", samples);
+    if (name === "activity.json") writeJsonAtomic("activity.json", activityLog);
   }, 1500);
 }
+
+// ------------------------------------------------------------ activity log
+const MAX_ACTIVITY = 3000;
+let activityLog = readJson("activity.json", []);
+function logActivity(user, action, detail = "") {
+  activityLog.push({
+    id: randomId(), ts: now(),
+    username: user?.username || "system", role: user?.role || "system",
+    action, detail: String(detail || "").slice(0, 500),
+  });
+  if (activityLog.length > MAX_ACTIVITY) activityLog = activityLog.slice(-MAX_ACTIVITY);
+  persistSoon("activity.json");
+}
+
+// --------------------------------------------- login rate limiting (security)
+const loginAttempts = new Map(); // key -> { count, lockUntil }
+const LOGIN_MAX_FAILS = 5;
+const LOGIN_LOCK_MS = 60 * 1000;
+function loginBlocked(key) {
+  const a = loginAttempts.get(key);
+  return a && a.lockUntil > now();
+}
+function loginFail(key) {
+  const a = loginAttempts.get(key) || { count: 0, lockUntil: 0 };
+  a.count += 1;
+  if (a.count >= LOGIN_MAX_FAILS) { a.lockUntil = now() + LOGIN_LOCK_MS; a.count = 0; }
+  loginAttempts.set(key, a);
+}
+function loginOk(key) { loginAttempts.delete(key); }
 
 function deviceStats(deviceId, hours = 24) {
   const since = now() - hours * 3600 * 1000;
@@ -1039,22 +1069,55 @@ function route(method, pattern, handler) {
 // ------------------------------------------------------------------ auth
 route("POST", "/api/login", async (req, res) => {
   const body = await readBody(req);
-  const u = findUser((body?.username || "").trim());
+  const username = (body?.username || "").trim();
+  const ip = req.socket.remoteAddress || "unknown";
+  const key = username + "|" + ip;
+  if (loginBlocked(key)) {
+    addEvent("warning", "system", `login temporarily locked for "${username}" (too many failed attempts)`);
+    return sendJson(res, 429, { error: "too many failed attempts — try again in 1 minute" });
+  }
+  const u = findUser(username);
   if (!u || !verifyPassword(body?.password || "", u.salt, u.hash)) {
-    addEvent("warning", "system", `failed login attempt for username "${body?.username}"`);
+    loginFail(key);
+    addEvent("warning", "system", `failed login attempt for username "${username}"`);
     return sendJson(res, 401, { error: "invalid username or password" });
   }
+  loginOk(key);
   res.setHeader("Set-Cookie", createSessionCookie(u));
+  logActivity(u, "login", `signed in from ${ip}`);
   sendJson(res, 200, { ok: true, username: u.username, role: u.role });
 });
 route("POST", "/api/logout", async (req, res) => {
+  const user = authUser(req);
+  if (user) logActivity(user, "logout", "signed out");
   res.setHeader("Set-Cookie", "session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
   sendJson(res, 200, { ok: true });
 });
 route("GET", "/api/me", async (req, res) => {
   const user = requireAuth(req, res);
   if (!user) return;
-  sendJson(res, 200, { username: user.username, role: user.role });
+  sendJson(res, 200, {
+    username: user.username, role: user.role,
+    display_name: user.display_name || user.username,
+    prefs: { language: user.prefs?.language || "en", theme: user.prefs?.theme || "system" },
+  });
+});
+
+// update own profile / preferences (saved automatically)
+route("PUT", "/api/me/prefs", async (req, res) => {
+  const user = requireAuth(req, res);
+  if (!user) return;
+  const b = await readBody(req);
+  if (!b) return sendJson(res, 400, { error: "invalid JSON" });
+  if (b.display_name !== undefined) {
+    user.display_name = String(b.display_name).trim().slice(0, 60) || user.username;
+  }
+  if (!user.prefs) user.prefs = {};
+  if (b.language !== undefined && ["en", "fr", "ar"].includes(b.language)) user.prefs.language = b.language;
+  if (b.theme !== undefined && ["light", "dark", "system"].includes(b.theme)) user.prefs.theme = b.theme;
+  saveUsers();
+  logActivity(user, "profile", "updated profile / preferences");
+  sendJson(res, 200, { ok: true, display_name: user.display_name, prefs: user.prefs });
 });
 
 // change own password (any role)
@@ -1071,6 +1134,7 @@ route("POST", "/api/me/password", async (req, res) => {
   const { salt, hash } = hashPassword(body.new_password);
   user.salt = salt; user.hash = hash; user.mustChange = false;
   saveUsers();
+  logActivity(user, "password", "changed own password");
   sendJson(res, 200, { ok: true });
 });
 
@@ -1080,7 +1144,8 @@ route("GET", "/api/users", async (req, res) => {
   sendJson(res, 200, { users: usersStore.users.map(({ id, username, role, created, mustChange }) => ({ id, username, role, created, mustChange })) });
 });
 route("POST", "/api/users", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
   const b = await readBody(req);
   const username = (b?.username || "").trim();
   if (!username || username.length < 2) return sendJson(res, 400, { error: "username required (min 2 chars)" });
@@ -1091,11 +1156,13 @@ route("POST", "/api/users", async (req, res) => {
   const user = { id: randomId(), username, salt, hash, role, created: now(), mustChange: !!b.mustChange };
   usersStore.users.push(user);
   saveUsers();
-  addEvent("info", "system", `${req.headers["x-username"] || "admin"} created user "${username}" (role ${role})`);
+  addEvent("info", "system", `${admin.username} created user "${username}" (role ${role})`);
+  logActivity(admin, "user_create", `created user "${username}" (role ${role})`);
   sendJson(res, 200, { ok: true, user: { id: user.id, username, role, created: user.created } });
 });
 route("PUT", "/api/users/:id", async (req, res, params) => {
-  if (!requireAdmin(req, res)) return;
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
   const user = findUserById(params.id);
   if (!user) return sendJson(res, 404, { error: "user not found" });
   const b = await readBody(req);
@@ -1106,6 +1173,7 @@ route("PUT", "/api/users/:id", async (req, res, params) => {
     user.salt = salt; user.hash = hash;
   }
   saveUsers();
+  logActivity(admin, "user_update", `updated user "${user.username}" (role ${user.role}${b?.password ? ", password reset" : ""})`);
   sendJson(res, 200, { ok: true });
 });
 route("DELETE", "/api/users/:id", async (req, res, params) => {
@@ -1120,6 +1188,7 @@ route("DELETE", "/api/users/:id", async (req, res, params) => {
   usersStore.users = usersStore.users.filter((u) => u.id !== params.id);
   saveUsers();
   addEvent("info", "system", `user "${user.username}" deleted`);
+  logActivity(admin, "user_delete", `deleted user "${user.username}"`);
   sendJson(res, 200, { ok: true });
 });
 
@@ -1192,6 +1261,7 @@ route("POST", "/api/devices", async (req, res) => {
   if (body?.password) { devicePasswords.set(out.id, String(body.password)); savePasswords(); }
   engine.applyConfig();
   addEvent("info", "system", `device added: ${out.name} (${out.ip}) by ${admin.username}`);
+  logActivity(admin, "device_create", `added device "${out.name}" (${out.ip})`);
   sendJson(res, 200, { device: publicDevice(out) });
 });
 
@@ -1211,6 +1281,7 @@ route("PUT", "/api/devices/:id", async (req, res, params) => {
   }
   engine.applyConfig();
   engine.requestCheck(dev.id);
+  logActivity(admin, "device_update", `modified device "${dev.name}" (${dev.ip})`);
   sendJson(res, 200, { device: publicDevice(dev) });
 });
 
@@ -1225,6 +1296,7 @@ route("DELETE", "/api/devices/:id", async (req, res, params) => {
   devicePasswords.delete(params.id); savePasswords();
   engine.applyConfig();
   addEvent("info", "system", `device removed: ${dev.name} (${dev.ip}) by ${admin.username}`);
+  logActivity(admin, "device_delete", `removed device "${dev.name}" (${dev.ip})`);
   sendJson(res, 200, { ok: true });
 });
 
@@ -1232,6 +1304,16 @@ route("POST", "/api/devices/:id/check", async (req, res, params) => {
   const admin = requireAdmin(req, res);
   if (!admin) return;
   sendJson(res, 200, { ok: engine.requestCheck(params.id) });
+});
+
+// immediate check on every device (dashboard quick action)
+route("POST", "/api/devices/check-all", async (req, res) => {
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  let n = 0;
+  for (const d of devicesStore) { if (engine.requestCheck(d.id)) n++; }
+  logActivity(admin, "check_all", `requested immediate check on ${n} device(s)`);
+  sendJson(res, 200, { ok: true, checked: n });
 });
 
 route("GET", "/api/device/:id/history", async (req, res, params) => {
@@ -1278,10 +1360,12 @@ route("GET", "/api/events.csv", async (req, res) => {
   res.end(lines.join("\n"));
 });
 route("POST", "/api/events/clear", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
   events = [];
   writeJsonAtomic("events.json", events);
   addEvent("info", "system", "event history cleared by user");
+  logActivity(admin, "events_clear", "cleared event history");
   sendJson(res, 200, { ok: true });
 });
 
@@ -1291,7 +1375,8 @@ route("GET", "/api/settings", async (req, res) => {
   sendJson(res, 200, { settings: settingsStore, integration_api_key: INTEGRATION_API_KEY });
 });
 route("POST", "/api/settings", async (req, res) => {
-  if (!requireAdmin(req, res)) return;
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
   const b = await readBody(req);
   if (!b) return sendJson(res, 400, { error: "invalid JSON" });
   for (const k of ["interval_default", "dvr_interval_default", "offline_fail_threshold", "online_ok_threshold",
@@ -1305,6 +1390,7 @@ route("POST", "/api/settings", async (req, res) => {
     }
   }
   saveSettings();
+  logActivity(admin, "settings", "updated monitoring / notification settings");
   sendJson(res, 200, { ok: true, settings: settingsStore });
 });
 route("POST", "/api/test-notification", async (req, res) => {
@@ -1323,6 +1409,101 @@ route("POST", "/api/test-notification", async (req, res) => {
     } catch (e) { results.n8n = "failed: " + e.message; }
   } else results.info = "n8n webhook is not configured/enabled";
   sendJson(res, 200, results);
+});
+
+// ------------------------------------------------------------ activity log
+route("GET", "/api/activity", async (req, res) => {
+  const user = requireAuth(req, res);
+  if (!user) return;
+  const q = new URL(req.url, "http://x").searchParams;
+  const limit = Math.min(500, parseInt(q.get("limit") || "100", 10));
+  const search = (q.get("search") || "").toLowerCase();
+  const action = q.get("action") || "";
+  let list = [...activityLog].reverse();
+  if (action) list = list.filter((a) => a.action === action);
+  if (search) list = list.filter((a) =>
+    (a.username + " " + a.action + " " + a.detail).toLowerCase().includes(search));
+  sendJson(res, 200, { activity: list.slice(0, limit) });
+});
+route("GET", "/api/activity/actions", async (req, res) => {
+  if (!requireAuth(req, res)) return;
+  const set = [...new Set(activityLog.map((a) => a.action))].sort();
+  sendJson(res, 200, { actions: set });
+});
+
+// ------------------------------------------------- notification center
+route("GET", "/api/notifications", async (req, res) => {
+  const user = requireAuth(req, res);
+  if (!user) return;
+  const seenTs = user.notif_seen_ts || 0;
+  const list = [...events].reverse().slice(0, 100);
+  const unread = events.filter((e) => e.ts > seenTs && (e.severity === "warning" || e.severity === "critical")).length;
+  sendJson(res, 200, { notifications: list, unread, seen_ts: seenTs });
+});
+route("POST", "/api/notifications/seen", async (req, res) => {
+  const user = requireAuth(req, res);
+  if (!user) return;
+  user.notif_seen_ts = now();
+  saveUsers();
+  sendJson(res, 200, { ok: true });
+});
+
+// ------------------------------------------------- backup & restore (admin)
+route("GET", "/api/admin/backup", async (req, res) => {
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  const payload = {
+    app: "network-cctv-monitor", format_version: 1,
+    exported_at: new Date().toISOString(),
+    settings: settingsStore,
+    devices: devicesStore,
+    users: usersStore.users,
+    events, samples, activity: activityLog,
+    device_passwords: Object.fromEntries(devicePasswords),
+  };
+  logActivity(admin, "backup", "downloaded full data backup");
+  const body = JSON.stringify(payload, null, 2);
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  res.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Disposition": `attachment; filename="nmc-backup-${stamp}.json"`,
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+});
+route("POST", "/api/admin/restore", async (req, res) => {
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  const b = await readBody(req);
+  if (!b || b.app !== "network-cctv-monitor" || !Array.isArray(b.devices) || !Array.isArray(b.users)) {
+    return sendJson(res, 400, { error: "invalid backup file (expected a Network & CCTV Monitor backup JSON)" });
+  }
+  const s = b.settings || {};
+  for (const k of ["interval_default", "dvr_interval_default", "offline_fail_threshold", "online_ok_threshold",
+      "hdd_warn_pct", "hdd_crit_pct", "renotify_minutes", "sample_retention_days"]) {
+    if (s[k] !== undefined && !isNaN(parseInt(s[k], 10))) settingsStore[k] = parseInt(s[k], 10);
+  }
+  if (s.notify) settingsStore.notify = { ...settingsStore.notify, ...s.notify };
+  devicesStore.length = 0;
+  for (const d of b.devices) devicesStore.push(d);
+  usersStore.users = b.users.map((u) => ({
+    ...u, prefs: u.prefs || {}, notif_seen_ts: u.notif_seen_ts || 0,
+  }));
+  events = Array.isArray(b.events) ? b.events : [];
+  samples = Array.isArray(b.samples) ? b.samples : [];
+  activityLog = Array.isArray(b.activity) ? b.activity : activityLog;
+  devicePasswords.clear();
+  for (const [k, v] of Object.entries(b.device_passwords || {})) devicePasswords.set(k, String(v));
+  saveSettings();
+  saveUsers();
+  savePasswords();
+  writeJsonAtomic("events.json", events);
+  writeJsonAtomic("samples.json", samples);
+  writeJsonAtomic("activity.json", activityLog);
+  engine.applyConfig();
+  logActivity(admin, "restore", `restored backup from ${b.exported_at || "unknown date"} (${devicesStore.length} devices, ${usersStore.users.length} users)`);
+  addEvent("info", "system", `backup restored by ${admin.username}`);
+  sendJson(res, 200, { ok: true, devices: devicesStore.length, users: usersStore.users.length });
 });
 
 // ---------------------------------------------- external API (API key)

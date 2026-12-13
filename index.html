@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,18 +27,45 @@
   --shadow:0 10px 30px -12px rgba(2,6,17,.65);
   --shadow-lg:0 24px 60px -20px rgba(2,6,17,.8);
   --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --topbar:rgba(7,11,21,.82);
+  --hover:rgba(99,102,241,.05);
+  --scrim:rgba(4,7,15,.6);
+  --modalbg:rgba(4,7,15,.72);
   --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#eef1f8;
+  --surface:#ffffff;
+  --surface-2:#f6f8fc;
+  --surface-3:#eaeef6;
+  --line:rgba(15,23,42,.09);
+  --line-strong:rgba(15,23,42,.18);
+  --text:#101828;
+  --text-2:#52627e;
+  --text-3:#8a96ac;
+  --accent-soft:rgba(99,102,241,.12);
+  --green-soft:rgba(16,185,129,.14);
+  --orange-soft:rgba(245,158,11,.16);
+  --red-soft:rgba(244,63,94,.12);
+  --blue-soft:rgba(56,189,248,.16);
+  --shadow:0 10px 26px -14px rgba(15,23,42,.25);
+  --shadow-lg:0 24px 55px -22px rgba(15,23,42,.32);
+  --topbar:rgba(255,255,255,.85);
+  --hover:rgba(99,102,241,.06);
+  --scrim:rgba(15,23,42,.35);
+  --modalbg:rgba(15,23,42,.45);
 }
 *{box-sizing:border-box}
 svg{width:16px;height:16px;fill:none;stroke-linecap:round;stroke-linejoin:round}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background .3s,color .3s}
 ::selection{background:rgba(99,102,241,.4)}
-a{color:var(--blue);text-decoration:none}
+a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 ::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:#1c2947;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- animations ---------- */
@@ -46,10 +73,35 @@ a:hover{text-decoration:underline}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes scaleIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes spin{to{transform:rotate(360deg)}}
 .anim{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
 .anim-1{animation-delay:.04s}.anim-2{animation-delay:.08s}.anim-3{animation-delay:.12s}
 .anim-4{animation-delay:.16s}.anim-5{animation-delay:.2s}.anim-6{animation-delay:.24s}
+
+/* ---------- 3D icon tiles ---------- */
+.ico3d{width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
+  flex:none;position:relative;color:#fff;transform:translateZ(0);
+  box-shadow:0 10px 18px -8px var(--tsh,rgba(99,102,241,.55)),
+             inset 0 1px 1px rgba(255,255,255,.45),
+             inset 0 -3px 5px rgba(0,0,0,.22);
+  transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s}
+.ico3d::after{content:"";position:absolute;inset:3px 3px 55% 3px;border-radius:11px 11px 40% 40%/11px 11px 70% 70%;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.06));pointer-events:none}
+.ico3d svg{width:21px;height:21px;stroke:#fff;stroke-width:2.1;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))}
+.ico3d:hover{transform:translateY(-3px) rotate(-3deg);
+  box-shadow:0 16px 24px -8px var(--tsh,rgba(99,102,241,.6)),
+             inset 0 1px 1px rgba(255,255,255,.45),
+             inset 0 -3px 5px rgba(0,0,0,.22)}
+.ico3d.sm{width:34px;height:34px;border-radius:11px}
+.ico3d.sm svg{width:16px;height:16px}
+.ico3d.lg{width:64px;height:64px;border-radius:19px}
+.ico3d.lg svg{width:32px;height:32px}
+.g-indigo{background:linear-gradient(145deg,#818cf8,#5558e0);--tsh:rgba(99,102,241,.55)}
+.g-violet{background:linear-gradient(145deg,#a78bfa,#7c3aed);--tsh:rgba(139,92,246,.55)}
+.g-blue{background:linear-gradient(145deg,#60c5fa,#0e9de0);--tsh:rgba(56,189,248,.5)}
+.g-green{background:linear-gradient(145deg,#34d399,#0ea271);--tsh:rgba(16,185,129,.5)}
+.g-orange{background:linear-gradient(145deg,#fbbf24,#ea900c);--tsh:rgba(245,158,11,.5)}
+.g-red{background:linear-gradient(145deg,#fb7185,#e11d48);--tsh:rgba(244,63,94,.5)}
+.g-slate{background:linear-gradient(145deg,#94a3b8,#5a6b84);--tsh:rgba(100,116,139,.5)}
 
 /* ---------- login ---------- */
 #login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
@@ -57,19 +109,21 @@ a:hover{text-decoration:underline}
   radial-gradient(1000px 500px at 15% -10%,rgba(99,102,241,.22),transparent 60%),
   radial-gradient(900px 500px at 95% 110%,rgba(139,92,246,.18),transparent 60%),
   radial-gradient(600px 400px at 80% 10%,rgba(56,189,248,.1),transparent 55%),var(--bg)}
-#loginbox{width:100%;max-width:400px;background:rgba(13,20,36,.82);backdrop-filter:blur(14px);
-  border:1px solid var(--line-strong);border-radius:22px;padding:36px 32px;
-  box-shadow:var(--shadow-lg);animation:scaleIn .5s cubic-bezier(.2,.7,.3,1) both}
-.brandmark{width:52px;height:52px;border-radius:15px;background:var(--grad);
-  display:flex;align-items:center;justify-content:center;margin-bottom:18px;flex:none;
-  box-shadow:0 8px 24px -6px rgba(99,102,241,.55)}
-.brandmark svg{width:26px;height:26px;stroke:#fff}
-#loginbox h1{font-size:21px;margin:0 0 4px;letter-spacing:-.02em}
+html[data-theme="light"] #login{background:
+  radial-gradient(1000px 500px at 15% -10%,rgba(99,102,241,.14),transparent 60%),
+  radial-gradient(900px 500px at 95% 110%,rgba(139,92,246,.12),transparent 60%),var(--bg)}
+#loginbox{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:22px;padding:36px 32px;box-shadow:var(--shadow-lg);
+  animation:scaleIn .5s cubic-bezier(.2,.7,.3,1) both}
+#loginbox h1{font-size:21px;margin:14px 0 4px;letter-spacing:-.02em}
 #loginbox .sub{color:var(--text-2);font-size:13px;margin-bottom:24px}
+#loginbox .brandrow{display:flex;align-items:center;gap:14px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px;letter-spacing:.02em}
 .inputwrap{position:relative}
 .inputwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text-3);pointer-events:none}
+html[dir="rtl"] .inputwrap svg{left:auto;right:12px}
+html[dir="rtl"] .inputwrap input{padding:11px 38px 11px 12px}
 .inputwrap input{width:100%;padding:11px 12px 11px 38px}
 
 /* ---------- inputs ---------- */
@@ -82,6 +136,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);
 select{appearance:none;-webkit-appearance:none;cursor:pointer;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239fb0cc' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
   background-repeat:no-repeat;background-position:right 11px center;padding-right:32px}
+html[dir="rtl"] select{background-position:left 11px center;padding-right:12px;padding-left:32px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:99px;
   background:var(--surface-3);border:1px solid var(--line-strong);position:relative;cursor:pointer;
   transition:background .2s,border-color .2s;flex:none;transform:none;padding:0;min-width:38px}
@@ -114,11 +169,11 @@ label{font-size:12px;font-weight:600;color:var(--text-2);margin:12px 0 5px;displ
 /* ---------- app shell ---------- */
 #app{display:none}
 .shell{display:flex;min-height:100vh}
-.sidebar{width:248px;flex:none;background:var(--surface);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40}
+.sidebar{width:248px;flex:none;background:var(--surface);border-inline-end:1px solid var(--line);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;transition:background .3s}
 .sidebar .brand{display:flex;align-items:center;gap:12px;padding:20px 20px 16px}
-.sidebar .brand .brandmark{width:40px;height:40px;border-radius:12px;margin:0}
-.sidebar .brand .brandmark svg{width:20px;height:20px}
+.sidebar .brand .ico3d{width:40px;height:40px;border-radius:12px}
+.sidebar .brand .ico3d svg{width:20px;height:20px}
 .sidebar .brand b{font-size:14.5px;letter-spacing:-.01em;line-height:1.2;display:block}
 .sidebar .brand span{font-size:11px;color:var(--text-3)}
 .nav{padding:8px 12px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
@@ -126,24 +181,22 @@ label{font-size:12px;font-weight:600;color:var(--text-2);margin:12px 0 5px;displ
   color:var(--text-3);padding:12px 12px 6px}
 .nav-item{display:flex;align-items:center;gap:11px;background:transparent;border:none;color:var(--text-2);
   padding:10px 12px;border-radius:11px;cursor:pointer;font:500 13.5px var(--font);width:100%;
-  text-align:left;transition:background .16s,color .16s}
+  text-align:start;transition:background .16s,color .16s}
 .nav-item svg{width:17px;height:17px;stroke:currentColor;flex:none}
 .nav-item:hover{background:var(--surface-2);color:var(--text)}
-.nav-item.active{background:var(--accent-soft);color:#c7d2fe;font-weight:600}
-.nav-item.active svg{stroke:#a5b4fc}
-.nav-item .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--red-soft);color:var(--red);
-  border-radius:99px;padding:1px 8px;display:none}
-.sidebar .sidefoot{border-top:1px solid var(--line);padding:14px;display:flex;align-items:center;gap:11px}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sidebar .sidefoot{border-top:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--grad);color:#fff;flex:none;
-  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+  box-shadow:0 6px 14px -6px rgba(99,102,241,.6),inset 0 1px 1px rgba(255,255,255,.4)}
 .sidefoot .who{flex:1;min-width:0}
 .sidefoot .who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sidefoot .who span{font-size:11px;color:var(--text-3)}
 .sidefoot .iconbtn{flex:none}
 
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
-  padding:14px 26px;background:rgba(7,11,21,.82);backdrop-filter:blur(12px);
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:12px 26px;background:var(--topbar);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line)}
 .topbar .pagetitle{flex:1;min-width:0}
 .topbar .pagetitle h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
@@ -153,88 +206,125 @@ label{font-size:12px;font-weight:600;color:var(--text-2);margin:12px 0 5px;displ
   border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:12px;color:var(--text-2)}
 .livepill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;margin:0}
 .livepill.err .dot{background:var(--red)}
+.topselect{padding:6px 26px 6px 12px;font-size:12.5px;border-radius:10px;height:33px}
+html[dir="rtl"] .topselect{padding:6px 12px 6px 26px}
+.bellwrap{position:relative}
+.bellbtn{width:36px;height:36px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s,color .15s;position:relative}
+.bellbtn:hover{background:var(--surface-3);color:var(--text)}
+.bellbtn svg{width:17px;height:17px;stroke:currentColor}
+.bellbtn .badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:99px;
+  background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:none;align-items:center;
+  justify-content:center;padding:0 5px;box-shadow:0 3px 8px -2px rgba(244,63,94,.6)}
+.bellbtn .badge.show{display:flex}
+.pop{position:absolute;top:44px;inset-inline-end:0;width:360px;max-width:calc(100vw - 24px);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow-lg);z-index:60;display:none;
+  overflow:hidden;animation:fadeUp .25s cubic-bezier(.2,.7,.3,1) both}
+.pop.open{display:block}
+.pop .pophead{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;
+  border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px}
+.pop .popbody{max-height:380px;overflow-y:auto;padding:8px}
 .content{padding:22px 26px 48px;max-width:1360px;width:100%;margin:0 auto}
 
 /* ---------- cards ---------- */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
-.card{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--surface-2);border:1px solid var(--line);
   border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;
   transition:transform .2s,box-shadow .2s,border-color .2s}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--line-strong)}
-.card .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.card .ic svg{width:18px;height:18px}
+.card .ico3d{margin-bottom:12px}
 .card .lbl{color:var(--text-2);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .card .num{font-size:27px;font-weight:800;margin-top:3px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .card .hint{font-size:11px;color:var(--text-3);margin-top:5px}
 .card .hint b{color:var(--text-2)}
-.card.c-blue .ic{background:var(--blue-soft)}.card.c-blue .ic svg{stroke:var(--blue)}.card.c-blue .num{color:var(--blue)}
-.card.c-green .ic{background:var(--green-soft)}.card.c-green .ic svg{stroke:var(--green)}.card.c-green .num{color:var(--green)}
-.card.c-red .ic{background:var(--red-soft)}.card.c-red .ic svg{stroke:var(--red)}.card.c-red .num{color:var(--red)}
-.card.c-orange .ic{background:var(--orange-soft)}.card.c-orange .ic svg{stroke:var(--orange)}.card.c-orange .num{color:var(--orange)}
-.card.c-violet .ic{background:var(--accent-soft)}.card.c-violet .ic svg{stroke:#a5b4fc}.card.c-violet .num{color:#a5b4fc}
+.card .num.blue{color:var(--blue)}.card .num.green{color:var(--green)}.card .num.red{color:var(--red)}
+.card .num.orange{color:var(--orange)}.card .num.violet{color:var(--accent)}
 
-.panel{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);
+/* quick actions */
+.qarow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin-bottom:18px}
+.qa{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;cursor:pointer;font:600 13px var(--font);color:var(--text);
+  text-align:start;transition:transform .18s,box-shadow .18s,border-color .18s}
+.qa:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-strong)}
+.qa .t b{display:block;font-size:13px}
+.qa .t span{font-size:11px;color:var(--text-3);font-weight:500}
+
+.panel{background:var(--surface-2);border:1px solid var(--line);
   border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
 .panel>h2{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
-.panel>h2 svg{width:16px;height:16px;stroke:var(--text-2)}
-.grid2{display:grid;grid-template-columns:1fr 1.7fr;gap:18px;align-items:start}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+.panel>h2 .ico3d{width:30px;height:30px;border-radius:9px}
+.panel>h2 .ico3d svg{width:14px;height:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;align-items:start}
 
 /* ---------- tables ---------- */
 .tblwrap{overflow-x:auto;border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th{color:var(--text-3);text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;
+th{color:var(--text-3);text-align:start;font-weight:600;font-size:11px;text-transform:uppercase;
   letter-spacing:.06em;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 tbody tr{transition:background .15s}
 tbody tr:last-child td{border-bottom:none}
 tr.clickable{cursor:pointer}
-tbody tr:hover td{background:rgba(99,102,241,.05)}
+tbody tr:hover td{background:var(--hover)}
 td b{font-weight:600}
 
 /* ---------- chips & dots ---------- */
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;
   font-weight:600;letter-spacing:.01em;border:1px solid transparent}
-.chip.green{color:#34d399;background:var(--green-soft);border-color:rgba(16,185,129,.25)}
-.chip.orange{color:#fbbf24;background:var(--orange-soft);border-color:rgba(245,158,11,.25)}
-.chip.red{color:#fb7185;background:var(--red-soft);border-color:rgba(244,63,94,.25)}
-.chip.gray{color:var(--text-2);background:rgba(148,163,184,.09);border-color:var(--line)}
-.chip.blue{color:#7dd3fc;background:var(--blue-soft);border-color:rgba(56,189,248,.25)}
-.chip.violet{color:#c4b5fd;background:var(--accent-soft);border-color:rgba(99,102,241,.3)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--text-3);flex:none}
+.chip.green{color:#0ea271;background:var(--green-soft);border-color:rgba(16,185,129,.3)}
+.chip.orange{color:#d97706;background:var(--orange-soft);border-color:rgba(245,158,11,.3)}
+.chip.red{color:#e11d48;background:var(--red-soft);border-color:rgba(244,63,94,.3)}
+.chip.gray{color:var(--text-2);background:var(--surface-3);border-color:var(--line)}
+.chip.blue{color:#0284c7;background:var(--blue-soft);border-color:rgba(56,189,248,.3)}
+.chip.violet{color:var(--accent);background:var(--accent-soft);border-color:rgba(99,102,241,.35)}
+html[data-theme="dark"] .chip.green{color:#34d399}
+html[data-theme="dark"] .chip.orange{color:#fbbf24}
+html[data-theme="dark"] .chip.red{color:#fb7185}
+html[data-theme="dark"] .chip.blue{color:#7dd3fc}
+html[data-theme="dark"] .chip.violet{color:#c4b5fd}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px;background:var(--text-3);flex:none}
 .dot.green{background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .dot.red{background:var(--red);box-shadow:0 0 0 3px var(--red-soft);animation:pulse 1.4s infinite}
 .dot.orange{background:var(--orange);box-shadow:0 0 0 3px var(--orange-soft)}
 
 /* ---------- alerts & events ---------- */
 .alertitem{padding:11px 13px;border-radius:13px;margin-bottom:9px;
-  background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--text-3);
+  background:var(--surface-3);border:1px solid var(--line);border-inline-start:3px solid var(--text-3);
   font-size:13px;transition:transform .15s}
 .alertitem:hover{transform:translateX(2px)}
-.alertitem.critical{border-left-color:var(--red);background:linear-gradient(90deg,var(--red-soft),var(--surface-2) 30%)}
-.alertitem.warning{border-left-color:var(--orange);background:linear-gradient(90deg,var(--orange-soft),var(--surface-2) 30%)}
+html[dir="rtl"] .alertitem:hover{transform:translateX(-2px)}
+.alertitem.critical{border-inline-start-color:var(--red)}
+.alertitem.warning{border-inline-start-color:var(--orange)}
 .alertitem .ahead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:5px}
 .alertitem .msg{overflow-wrap:anywhere;line-height:1.45}
 .evt{display:flex;gap:11px;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);
   align-items:flex-start;transition:background .15s}
-.evt:hover{background:rgba(99,102,241,.04)}
+.evt:hover{background:var(--hover)}
 .evt:last-child{border-bottom:none}
 .evt .time{color:var(--text-3);font-size:11px;white-space:nowrap;padding-top:3px;min-width:120px}
 .evt .msg{flex:1;min-width:0;overflow-wrap:anywhere}
 .evt .tags{display:flex;gap:5px;flex:none;padding-top:1px}
+.notif{display:flex;gap:10px;padding:9px 10px;border-radius:12px;font-size:12.5px;align-items:flex-start;
+  transition:background .15s;cursor:pointer}
+.notif:hover{background:var(--hover)}
+.notif.unread{background:var(--accent-soft)}
+.notif .msg{flex:1;min-width:0;overflow-wrap:anywhere}
+.notif .time{color:var(--text-3);font-size:10.5px;white-space:nowrap;padding-top:2px}
 
 /* ---------- misc ---------- */
 .empty{color:var(--text-3);text-align:center;padding:30px;font-size:13px;
-  border:1px dashed var(--line-strong);border-radius:13px;background:rgba(148,163,184,.03)}
+  border:1px dashed var(--line-strong);border-radius:13px;background:var(--hover)}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px;align-items:center}
 .toolbar .spacer{flex:1}
 .muted{color:var(--text-3)}
-.modal{position:fixed;inset:0;background:rgba(4,7,15,.72);backdrop-filter:blur(6px);display:none;
+.modal{position:fixed;inset:0;background:var(--modalbg);backdrop-filter:blur(6px);display:none;
   align-items:flex-start;justify-content:center;overflow-y:auto;z-index:50;padding:44px 14px}
 .modal.open{display:flex;animation:fadeIn .2s both}
 .modalbox{background:var(--surface);border:1px solid var(--line-strong);border-radius:20px;width:100%;
   max-width:780px;padding:26px 28px;box-shadow:var(--shadow-lg);animation:scaleIn .3s cubic-bezier(.2,.7,.3,1) both}
-.modalbox h3{margin:0 0 4px;font-size:17px;letter-spacing:-.02em}
+.modalbox h3{margin:0 0 4px;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:11px}
 .modalbox .msub{color:var(--text-3);font-size:12.5px;margin-bottom:18px}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
@@ -244,8 +334,8 @@ td b{font-weight:600}
 .kv{display:grid;grid-template-columns:190px 1fr;gap:7px 14px;font-size:13px}
 .kv .k{color:var(--text-3)}
 code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;padding:3px 9px;
-  font:12px ui-monospace,"SF Mono",Consolas,monospace;word-break:break-all;color:#a5b4fc}
-.capline{padding:8px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:7px;font-size:13px;
+  font:12px ui-monospace,"SF Mono",Consolas,monospace;word-break:break-all;color:var(--accent)}
+.capline{padding:8px 12px;border-radius:10px;background:var(--surface-3);margin-bottom:7px;font-size:13px;
   border:1px solid var(--line);display:flex;gap:9px;align-items:center}
 .capline svg{width:15px;height:15px;stroke:var(--text-3);flex:none}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface);
@@ -260,14 +350,32 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 .hddline{font-size:11px;color:var(--text-3);margin-top:6px}
 .hddline b{color:var(--text-2)}
 
+/* help accordion */
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);margin-bottom:10px;overflow:hidden}
+.acc summary{display:flex;align-items:center;gap:11px;padding:14px 16px;cursor:pointer;font-weight:600;
+  font-size:13.5px;list-style:none;transition:background .15s}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:hover{background:var(--hover)}
+.acc summary .ico3d{width:32px;height:32px;border-radius:10px}
+.acc summary .ico3d svg{width:15px;height:15px}
+.acc .accbody{padding:2px 18px 16px;color:var(--text-2);font-size:13px;line-height:1.7}
+.acc .accbody b{color:var(--text)}
+.acc .accbody ul{margin:8px 0;padding-inline-start:20px}
+.acc .accbody li{margin:4px 0}
+
+/* about */
+.aboutgrid{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:13.5px;align-items:center}
+.aboutgrid .k{color:var(--text-3);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
 /* ---------- responsive ---------- */
 @media (max-width:960px){
-  .grid2{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s ease;
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;inset-inline-start:0;top:0;transform:translateX(-100%);transition:transform .25s ease;
     box-shadow:var(--shadow-lg)}
-  .sidebar.open{transform:none}
+  html[dir="rtl"] .sidebar{transform:translateX(100%)}
+  .sidebar.open{transform:none!important}
   .hamburger{display:inline-flex}
-  #scrim{position:fixed;inset:0;background:rgba(4,7,15,.6);z-index:35;display:none}
+  #scrim{position:fixed;inset:0;background:var(--scrim);z-index:35;display:none}
   #scrim.show{display:block;animation:fadeIn .2s both}
   .content{padding:16px 14px 40px}
   .topbar{padding:12px 14px}
@@ -277,74 +385,89 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
   .cards{grid-template-columns:repeat(2,1fr)}
   .evt .time{min-width:0}
   .topbar .pagetitle p{display:none}
+  .qarow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (max-width:520px){
   .cards{grid-template-columns:1fr 1fr;gap:10px}
   .card .num{font-size:21px}
+  .card .ico3d{width:36px;height:36px;border-radius:11px;margin-bottom:9px}
   .modal{padding:14px 8px}
   .modalbox{padding:20px 16px}
   .livepill span.txt{display:none}
+  .topselect{display:none}
 }
 </style>
 </head>
 <body>
 <!-- SVG icon library -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 1.7 4.2M7.8 16.2a6 6 0 0 1-1.7-4.2M12 2a10 10 0 0 1 7 2.9M12 22a10 10 0 0 1-7.1-2.9M4.9 19.1 12 12m0 0 7.1-7.1"/></symbol>
-  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-3.5"/><path d="M20.3 18a9.9 9.9 0 1 0-16.6 0"/></symbol>
-  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/></symbol>
-  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
-  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
-  <symbol id="i-hdd" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="6" rx="2"/><path d="M6 12h.01M10 12h.01"/></symbol>
-  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
-  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
-  <symbol id="i-temp" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0ZM12 2a2 2 0 0 0-2 2"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
-  <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 1.7 4.2M7.8 16.2a6 6 0 0 1-1.7-4.2M12 2a10 10 0 0 1 7 2.9M12 22a10 10 0 0 1-7.1-2.9M4.9 19.1 12 12m0 0 7.1-7.1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 15l3.5-3.5"/><path d="M20.3 18a9.9 9.9 0 1 0-16.6 0"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-hdd" viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="2"/><path d="M6 12h.01M10 12h.01"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
 </svg>
 
 <!-- login overlay -->
 <div id="login">
   <div id="loginbox">
-    <div class="brandmark"><svg><use href="#i-radar"/></svg></div>
-    <h1>Network &amp; CCTV Monitor</h1>
-    <div class="sub">Network, DVR / NVR &amp; camera health — n8n + LibreChat connected</div>
+    <div class="brandrow">
+      <div class="ico3d lg g-indigo"><svg><use href="#i-radar"/></svg></div>
+      <div><h1 style="margin:0">Network &amp; CCTV Monitor</h1></div>
+    </div>
+    <div class="sub" data-i18n="login_sub"></div>
     <div class="field">
-      <label>Username</label>
+      <label data-i18n="f_username"></label>
       <div class="inputwrap"><svg><use href="#i-user"/></svg>
         <input id="login_user" autocomplete="username" placeholder="admin">
       </div>
     </div>
     <div class="field">
-      <label>Password</label>
+      <label data-i18n="f_password"></label>
       <div class="inputwrap"><svg><use href="#i-lock"/></svg>
         <input id="login_pass" type="password" autocomplete="current-password"
           placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
       </div>
     </div>
     <div id="login_err" style="color:var(--red);font-size:12px;margin-top:6px;min-height:16px"></div>
-    <button class="btn block" style="margin-top:6px" onclick="doLogin()">Sign in</button>
-    <div class="muted" style="font-size:11px;margin-top:18px;text-align:center;line-height:1.6">
-      <span class="chip violet">admin</span> full management &amp; settings<br>
-      <span class="chip green">user</span> read-only dashboard &amp; events
+    <button class="btn block" style="margin-top:6px" onclick="doLogin()" data-i18n="sign_in"></button>
+    <div class="muted" style="font-size:11px;margin-top:18px;text-align:center;line-height:1.9">
+      <span class="chip violet">admin</span> <span data-i18n="login_hint_admin"></span><br>
+      <span class="chip green">user</span> <span data-i18n="login_hint_user"></span>
     </div>
   </div>
 </div>
@@ -354,21 +477,26 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
   <!-- sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="brandmark"><svg><use href="#i-radar"/></svg></div>
-      <div><b>Network &amp; CCTV</b><span>Monitor · v2.0</span></div>
+      <div class="ico3d g-indigo"><svg><use href="#i-radar"/></svg></div>
+      <div><b>Network &amp; CCTV</b><span data-i18n="brand_sub"></span></div>
     </div>
     <nav class="nav">
-      <div class="nav-label">Monitoring</div>
-      <button class="nav-item active" data-tab="dash"><svg><use href="#i-gauge"/></svg>Dashboard<span class="cnt" id="navcnt-dash"></span></button>
-      <button class="nav-item" data-tab="devices"><svg><use href="#i-server"/></svg>Devices<span class="cnt" id="navcnt-devices"></span></button>
-      <button class="nav-item" data-tab="events"><svg><use href="#i-activity"/></svg>Events &amp; History<span class="cnt" id="navcnt-events"></span></button>
-      <div class="nav-label" id="nav-admin-label">Administration</div>
-      <button class="nav-item" data-tab="users" id="nav-users" style="display:none"><svg><use href="#i-users"/></svg>Users</button>
-      <button class="nav-item" data-tab="settings" id="nav-settings" style="display:none"><svg><use href="#i-settings"/></svg>Settings</button>
+      <div class="nav-label" data-i18n="nav_monitoring"></div>
+      <button class="nav-item active" data-tab="dash"><svg><use href="#i-gauge"/></svg><span data-i18n="nav_dashboard"></span><span class="chip red" id="navcnt-dash" style="display:none;margin-inline-start:auto"></span></button>
+      <button class="nav-item" data-tab="devices"><svg><use href="#i-server"/></svg><span data-i18n="nav_devices"></span></button>
+      <button class="nav-item" data-tab="events"><svg><use href="#i-activity"/></svg><span data-i18n="nav_events"></span><span class="chip red" id="navcnt-events" style="display:none;margin-inline-start:auto"></span></button>
+      <div class="nav-label" data-i18n="nav_admin"></div>
+      <button class="nav-item" data-tab="users" id="nav-users" style="display:none"><svg><use href="#i-users"/></svg><span data-i18n="nav_users"></span></button>
+      <button class="nav-item" data-tab="activity" id="nav-activity" style="display:none"><svg><use href="#i-history"/></svg><span data-i18n="nav_activity"></span></button>
+      <button class="nav-item" data-tab="settings" id="nav-settings" style="display:none"><svg><use href="#i-settings"/></svg><span data-i18n="nav_settings"></span></button>
+      <div class="nav-label" data-i18n="nav_personal"></div>
+      <button class="nav-item" data-tab="profile"><svg><use href="#i-user"/></svg><span data-i18n="nav_profile"></span></button>
+      <button class="nav-item" data-tab="help"><svg><use href="#i-book"/></svg><span data-i18n="nav_help"></span></button>
     </nav>
     <div class="sidefoot">
       <div class="avatar" id="avatar">?</div>
       <div class="who" id="whoami"><b>—</b><span>—</span></div>
+      <button class="iconbtn" title="About" onclick="openAbout()"><svg><use href="#i-info"/></svg></button>
       <button class="iconbtn" title="Sign out" onclick="doLogout()"><svg><use href="#i-logout"/></svg></button>
     </div>
   </aside>
@@ -380,9 +508,21 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
       <button class="iconbtn hamburger" onclick="toggleSidebar()"><svg><use href="#i-menu"/></svg></button>
       <div class="pagetitle">
         <h1 id="pagetitle-h">Dashboard</h1>
-        <p id="pagetitle-p">Live overview of your infrastructure</p>
+        <p id="pagetitle-p"></p>
       </div>
-      <span class="livepill" id="livepill"><span class="dot" id="livedot"></span><span class="txt" id="livecheck">starting…</span></span>
+      <span class="livepill" id="livepill"><span class="dot" id="livedot"></span><span class="txt" id="livecheck">…</span></span>
+      <select class="topselect" id="langsel" title="Language" onchange="setLanguage(this.value,true)">
+        <option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option>
+      </select>
+      <button class="bellbtn" id="bellbtn" onclick="toggleNotifPop(event)" title="Notifications">
+        <svg><use href="#i-bell"/></svg><span class="badge" id="bellbadge"></span>
+      </button>
+      <div class="pop" id="notifpop">
+        <div class="pophead"><span data-i18n="notif_title"></span>
+          <button class="btn small ghost" onclick="markAllSeen(event)" data-i18n="notif_markread"></button>
+        </div>
+        <div class="popbody" id="notifbody"></div>
+      </div>
     </div>
 
     <div class="content">
@@ -390,20 +530,21 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
       <!-- DASHBOARD -->
       <section id="tab-dash">
         <div class="cards" id="cards"></div>
+        <div class="qarow" id="qarow"></div>
         <div class="grid2">
           <div class="panel anim anim-2">
-            <h2><svg><use href="#i-bell"/></svg>Active alerts</h2>
+            <h2><span class="ico3d sm g-orange"><svg><use href="#i-bell"/></svg></span><span data-i18n="p_alerts"></span></h2>
             <div id="alerts"></div>
           </div>
           <div class="panel anim anim-3">
-            <h2><svg><use href="#i-server"/></svg>Devices</h2>
+            <h2><span class="ico3d sm g-blue"><svg><use href="#i-server"/></svg></span><span data-i18n="p_devices"></span></h2>
             <div class="tblwrap">
             <table>
               <thead><tr>
-                <th>Status</th><th>Device</th><th>IP</th><th>Type</th>
-                <th>Latency</th><th>Loss</th><th>Location</th><th>Checks</th>
+                <th data-i18n="th_status"></th><th data-i18n="th_device"></th><th>IP</th><th data-i18n="th_type"></th>
+                <th data-i18n="th_latency"></th><th data-i18n="th_loss"></th><th data-i18n="th_location"></th><th data-i18n="th_checks"></th>
               </tr></thead>
-              <tbody id="devrows"><tr><td colspan="8" class="empty" style="border:none">Loading…</td></tr></tbody>
+              <tbody id="devrows"><tr><td colspan="8" class="empty" style="border:none">…</td></tr></tbody>
             </table>
             </div>
           </div>
@@ -414,16 +555,20 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
       <section id="tab-devices" style="display:none">
         <div class="panel anim anim-1">
           <div class="toolbar">
-            <button class="btn" id="btn-adddev" onclick="openAddModal()"><svg><use href="#i-plus"/></svg>Add device</button>
-            <button class="btn secondary" id="btn-scan" onclick="openScanModal()"><svg><use href="#i-scan"/></svg>Scan network</button>
+            <button class="btn" id="btn-adddev" onclick="openAddModal()"><svg><use href="#i-plus"/></svg><span data-i18n="qa_add"></span></button>
+            <button class="btn secondary" id="btn-scan" onclick="openScanModal()"><svg><use href="#i-scan"/></svg><span data-i18n="qa_scan"></span></button>
             <span class="spacer"></span>
             <span class="muted" id="devcount"></span>
+            <button class="btn secondary small" onclick="exportData('devices','csv')"><svg><use href="#i-download"/></svg>CSV</button>
+            <button class="btn secondary small" onclick="exportData('devices','xlsx')"><svg><use href="#i-download"/></svg>Excel</button>
+            <button class="btn secondary small" onclick="exportData('devices','pdf')"><svg><use href="#i-file"/></svg>PDF</button>
           </div>
           <div class="tblwrap">
           <table>
             <thead><tr>
-              <th>Name</th><th>IP</th><th>Type</th><th>Brand</th><th>Location</th>
-              <th>Client</th><th>Interval</th><th>Status</th><th id="th-actions">Actions</th>
+              <th data-i18n="th_name"></th><th>IP</th><th data-i18n="th_type"></th><th data-i18n="th_brand"></th>
+              <th data-i18n="th_location"></th><th data-i18n="th_client"></th><th data-i18n="th_interval"></th>
+              <th data-i18n="th_status"></th><th id="th-actions" data-i18n="th_actions"></th>
             </tr></thead>
             <tbody id="mgrrows"></tbody>
           </table>
@@ -436,26 +581,28 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
         <div class="panel anim anim-1">
           <div class="toolbar">
             <select id="f_sev" onchange="loadEvents()">
-              <option value="">All severities</option>
-              <option value="critical">Critical</option>
-              <option value="warning">Warning</option>
-              <option value="info">Info</option>
+              <option value="" data-i18n="all_sev"></option>
+              <option value="critical" data-i18n="sev_critical"></option>
+              <option value="warning" data-i18n="sev_warning"></option>
+              <option value="info" data-i18n="sev_info"></option>
             </select>
             <select id="f_cat" onchange="loadEvents()">
-              <option value="">All categories</option>
-              <option value="device_offline">Device offline</option>
-              <option value="device_online">Device online</option>
-              <option value="hdd">HDD</option>
-              <option value="camera">Camera</option>
-              <option value="recording">Recording</option>
-              <option value="dvr_unreachable">DVR unreachable</option>
-              <option value="resolved">Resolved</option>
-              <option value="system">System</option>
+              <option value="" data-i18n="all_cat"></option>
+              <option value="device_offline" data-i18n="cat_offline"></option>
+              <option value="device_online" data-i18n="cat_online"></option>
+              <option value="hdd" data-i18n="cat_hdd"></option>
+              <option value="camera" data-i18n="cat_camera"></option>
+              <option value="recording" data-i18n="cat_recording"></option>
+              <option value="dvr_unreachable" data-i18n="cat_unreachable"></option>
+              <option value="resolved" data-i18n="cat_resolved"></option>
+              <option value="system" data-i18n="cat_system"></option>
             </select>
-            <input id="f_search" placeholder="Search messages…" style="flex:1;min-width:160px" oninput="loadEvents()">
+            <input id="f_search" data-i18n-ph="search_ph" style="flex:1;min-width:160px" oninput="loadEvents()">
             <span class="spacer"></span>
-            <a class="btn secondary" id="csvlink" href="/api/events.csv"><svg><use href="#i-download"/></svg>Export CSV</a>
-            <button class="btn danger" id="btn-clearev" onclick="clearEvents()"><svg><use href="#i-trash"/></svg>Clear history</button>
+            <button class="btn secondary small" onclick="exportData('events','csv')"><svg><use href="#i-download"/></svg>CSV</button>
+            <button class="btn secondary small" onclick="exportData('events','xlsx')"><svg><use href="#i-download"/></svg>Excel</button>
+            <button class="btn secondary small" onclick="exportData('events','pdf')"><svg><use href="#i-file"/></svg>PDF</button>
+            <button class="btn danger" id="btn-clearev" onclick="clearEvents()"><svg><use href="#i-trash"/></svg><span data-i18n="clear_history"></span></button>
           </div>
           <div id="events" class="tblwrap"></div>
         </div>
@@ -464,26 +611,78 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
       <!-- USERS -->
       <section id="tab-users" style="display:none">
         <div class="panel anim anim-1">
-          <h2><svg><use href="#i-users"/></svg>User accounts</h2>
+          <h2><span class="ico3d sm g-violet"><svg><use href="#i-users"/></svg></span><span data-i18n="user_accounts"></span></h2>
           <div class="toolbar">
-            <button class="btn" onclick="openUserModal()"><svg><use href="#i-plus"/></svg>Add user</button>
+            <button class="btn" onclick="openUserModal()"><svg><use href="#i-plus"/></svg><span data-i18n="add_user"></span></button>
             <span class="spacer"></span>
-            <span class="muted" style="font-size:12px">admin = manage devices / settings / users · user = read-only view</span>
+            <span class="muted" style="font-size:12px" data-i18n="users_hint"></span>
           </div>
           <div class="tblwrap">
           <table>
-            <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+            <thead><tr><th data-i18n="th_username"></th><th data-i18n="th_role"></th><th data-i18n="th_created"></th><th data-i18n="th_actions"></th></tr></thead>
             <tbody id="userrows"></tbody>
           </table>
           </div>
         </div>
-        <div class="panel anim anim-2">
-          <h2><svg><use href="#i-lock"/></svg>My account — change password</h2>
-          <div class="frow" style="max-width:640px">
-            <div><label>Current password</label><input type="password" id="pw_cur" style="width:100%"></div>
-            <div><label>New password (min 6 chars)</label><input type="password" id="pw_new" style="width:100%"></div>
+      </section>
+
+      <!-- ACTIVITY LOG (admin) -->
+      <section id="tab-activity" style="display:none">
+        <div class="panel anim anim-1">
+          <h2><span class="ico3d sm g-slate"><svg><use href="#i-history"/></svg></span><span data-i18n="activity_title"></span></h2>
+          <div class="toolbar">
+            <select id="act_action" onchange="loadActivity()" style="max-width:200px">
+              <option value="" data-i18n="all_actions"></option>
+            </select>
+            <input id="act_search" data-i18n-ph="search_ph" style="flex:1;min-width:160px" oninput="loadActivity()">
+            <span class="spacer"></span>
+            <button class="btn secondary small" onclick="exportData('activity','csv')"><svg><use href="#i-download"/></svg>CSV</button>
+            <button class="btn secondary small" onclick="exportData('activity','xlsx')"><svg><use href="#i-download"/></svg>Excel</button>
+            <button class="btn secondary small" onclick="exportData('activity','pdf')"><svg><use href="#i-file"/></svg>PDF</button>
           </div>
-          <button class="btn" style="margin-top:14px" onclick="changeMyPassword()"><svg><use href="#i-check"/></svg>Change password</button>
+          <div class="tblwrap">
+          <table>
+            <thead><tr><th data-i18n="th_time"></th><th data-i18n="th_user"></th><th data-i18n="th_action"></th><th data-i18n="th_detail"></th></tr></thead>
+            <tbody id="actrows"></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="tab-profile" style="display:none">
+        <div class="grid2">
+          <div class="panel anim anim-1">
+            <h2><span class="ico3d sm g-indigo"><svg><use href="#i-user"/></svg></span><span data-i18n="profile_title"></span></h2>
+            <div class="kv" style="margin-bottom:6px">
+              <div class="k" data-i18n="th_username"></div><div><b id="pf_username">—</b></div>
+              <div class="k" data-i18n="th_role"></div><div id="pf_role">—</div>
+            </div>
+            <label data-i18n="profile_displayname"></label>
+            <input id="pf_display" style="width:100%">
+            <label data-i18n="profile_language"></label>
+            <select id="pf_lang" style="width:100%" onchange="setLanguage(this.value,true)">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+            <label data-i18n="profile_theme"></label>
+            <select id="pf_theme" style="width:100%" onchange="setTheme(this.value,true)">
+              <option value="light" data-i18n="theme_light"></option>
+              <option value="dark" data-i18n="theme_dark"></option>
+              <option value="system" data-i18n="theme_system"></option>
+            </select>
+            <div class="muted" style="font-size:11.5px;margin-top:10px" data-i18n="prefs_autosave"></div>
+          </div>
+          <div class="panel anim anim-2">
+            <h2><span class="ico3d sm g-red"><svg><use href="#i-lock"/></svg></span><span data-i18n="sec_password"></span></h2>
+            <div class="frow" style="max-width:640px">
+              <div><label data-i18n="pw_cur"></label><input type="password" id="pw_cur" style="width:100%"></div>
+              <div><label data-i18n="pw_new"></label><input type="password" id="pw_new" style="width:100%"></div>
+            </div>
+            <button class="btn" style="margin-top:14px" onclick="changeMyPassword()"><svg><use href="#i-check"/></svg><span data-i18n="change_pw"></span></button>
+            <div class="muted" style="font-size:12px;margin-top:16px;line-height:1.7" data-i18n="sec_hint"></div>
+          </div>
         </div>
       </section>
 
@@ -491,75 +690,81 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
       <section id="tab-settings" style="display:none">
         <div class="grid3">
           <div class="panel anim anim-1">
-            <h2><svg><use href="#i-settings"/></svg>Monitoring</h2>
+            <h2><span class="ico3d sm g-indigo"><svg><use href="#i-settings"/></svg></span><span data-i18n="s_monitoring"></span></h2>
             <div class="frow">
-              <div><label>Default ping interval (s)</label><input type="number" id="s_interval" style="width:100%"></div>
-              <div><label>DVR/NVR detail interval (s)</label><input type="number" id="s_dvrint" style="width:100%"></div>
+              <div><label data-i18n="s_interval"></label><input type="number" id="s_interval" style="width:100%"></div>
+              <div><label data-i18n="s_dvrint"></label><input type="number" id="s_dvrint" style="width:100%"></div>
             </div>
             <div class="frow">
-              <div><label>HDD warning at (%)</label><input type="number" id="s_hddwarn" style="width:100%"></div>
-              <div><label>HDD critical at (%)</label><input type="number" id="s_hddcrit" style="width:100%"></div>
+              <div><label data-i18n="s_hddwarn"></label><input type="number" id="s_hddwarn" style="width:100%"></div>
+              <div><label data-i18n="s_hddcrit"></label><input type="number" id="s_hddcrit" style="width:100%"></div>
             </div>
             <div class="frow">
-              <div><label>Re-alert after (min)</label><input type="number" id="s_renotify" style="width:100%"></div>
-              <div><label>History retention (days)</label><input type="number" id="s_retention" style="width:100%"></div>
+              <div><label data-i18n="s_renotify"></label><input type="number" id="s_renotify" style="width:100%"></div>
+              <div><label data-i18n="s_retention"></label><input type="number" id="s_retention" style="width:100%"></div>
             </div>
             <div class="frow">
-              <div><label>Failed pings before OFFLINE</label><input type="number" id="s_offthresh" style="width:100%"></div>
-              <div><label>Successful pings before ONLINE</label><input type="number" id="s_onthresh" style="width:100%"></div>
+              <div><label data-i18n="s_offthresh"></label><input type="number" id="s_offthresh" style="width:100%"></div>
+              <div><label data-i18n="s_onthresh"></label><input type="number" id="s_onthresh" style="width:100%"></div>
             </div>
             <div style="margin-top:16px">
-              <button class="btn" onclick="saveSettings()"><svg><use href="#i-check"/></svg>Save monitoring settings</button>
+              <button class="btn" onclick="saveSettings()"><svg><use href="#i-check"/></svg><span data-i18n="save_mon"></span></button>
             </div>
           </div>
 
           <div class="panel anim anim-2">
-            <h2><svg><use href="#i-bell"/></svg>Notifications — n8n webhook</h2>
-            <div class="checkline"><input type="checkbox" id="n_n8n"><label for="n_n8n">Send every alert to my n8n webhook</label></div>
-            <label>Webhook URL (n8n Webhook node, POST)</label>
+            <h2><span class="ico3d sm g-orange"><svg><use href="#i-bell"/></svg></span><span data-i18n="s_notify"></span></h2>
+            <div class="checkline"><input type="checkbox" id="n_n8n"><label for="n_n8n" data-i18n="n_enable"></label></div>
+            <label data-i18n="n_url"></label>
             <input id="n_url" style="width:100%" placeholder="https://n8n.example.com/webhook/cctv-alerts">
-            <label>Optional token header (X-Webhook-Token)</label>
+            <label data-i18n="n_token"></label>
             <input id="n_token" style="width:100%" placeholder="secret-token">
-            <label>Notify me from severity</label>
+            <label data-i18n="n_minsev"></label>
             <select id="n_minsev" style="width:100%">
-              <option value="info">Info (every event, incl. back-online)</option>
-              <option value="warning">Warning and critical</option>
-              <option value="critical">Critical only</option>
+              <option value="info" data-i18n="opt_info"></option>
+              <option value="warning" data-i18n="opt_warncrit"></option>
+              <option value="critical" data-i18n="opt_crit"></option>
             </select>
             <div style="display:flex;gap:9px;margin-top:18px;flex-wrap:wrap">
-              <button class="btn" onclick="saveNotify()"><svg><use href="#i-check"/></svg>Save</button>
-              <button class="btn secondary" onclick="testNotify()"><svg><use href="#i-zap"/></svg>Send test alert</button>
+              <button class="btn" onclick="saveNotify()"><svg><use href="#i-check"/></svg><span data-i18n="save"></span></button>
+              <button class="btn secondary" onclick="testNotify()"><svg><use href="#i-zap"/></svg><span data-i18n="test_alert"></span></button>
             </div>
-            <div class="muted" style="font-size:12px;margin-top:14px;line-height:1.6">
-              Email, Telegram, Slack… are handled by your n8n workflow — it receives JSON:
-              <code>severity</code>, <code>message</code>, <code>summary</code>.
-            </div>
+            <div class="muted" style="font-size:12px;margin-top:14px;line-height:1.6" data-i18n="n_hint"></div>
           </div>
 
           <div class="panel anim anim-3">
-            <h2><svg><use href="#i-plug"/></svg>Integrations — n8n &amp; LibreChat</h2>
+            <h2><span class="ico3d sm g-blue"><svg><use href="#i-plug"/></svg></span><span data-i18n="integrations"></span></h2>
             <div class="kv" style="margin-bottom:16px">
-              <div class="k">Inbound API key</div><div><code id="apikey">…</code></div>
-              <div class="k">Header to use</div><div><code>X-API-Key: &lt;key&gt;</code> or <code>Authorization: Bearer &lt;key&gt;</code></div>
+              <div class="k" data-i18n="api_key"></div><div><code id="apikey">…</code></div>
+              <div class="k" data-i18n="header_use"></div><div><code>X-API-Key: &lt;key&gt;</code></div>
             </div>
-            <div class="seglist" style="margin-bottom:14px">
-              <span class="chip violet">n8n: HTTP Request node</span>
-              <span class="chip blue">LibreChat: Agent Actions</span>
-            </div>
-            <p class="muted" style="font-size:12.5px;line-height:1.65;margin:0 0 14px">
-              <b style="color:var(--text-2)">n8n</b> — call <code>/api/external/status</code> or
-              <code>/api/external/events</code> with the header above; outbound alerts are pushed
-              to your webhook automatically.<br>
-              <b style="color:var(--text-2)">LibreChat</b> — add an Agent Action with the OpenAPI spec
-              <a href="/api/external/openapi.json" target="_blank"><code>/api/external/openapi.json</code></a>
-              and the same API key, then ask “which devices are offline?”.
-            </p>
+            <p class="muted" style="font-size:12.5px;line-height:1.65;margin:0 0 14px" data-i18n="int_text"></p>
             <div style="display:flex;gap:9px;flex-wrap:wrap">
-              <button class="btn secondary" onclick="copyApiKey()"><svg><use href="#i-copy"/></svg>Copy API key</button>
-              <a class="btn secondary" href="/api/external/openapi.json" target="_blank"><svg><use href="#i-info"/></svg>Open OpenAPI spec</a>
+              <button class="btn secondary" onclick="copyApiKey()"><svg><use href="#i-copy"/></svg><span data-i18n="copy_key"></span></button>
+              <a class="btn secondary" href="/api/external/openapi.json" target="_blank"><svg><use href="#i-info"/></svg><span data-i18n="open_spec"></span></a>
             </div>
           </div>
         </div>
+
+        <div class="panel anim anim-4" id="backuppanel" style="display:none">
+          <h2><span class="ico3d sm g-green"><svg><use href="#i-db"/></svg></span><span data-i18n="backup_title"></span></h2>
+          <div class="grid2">
+            <div>
+              <p class="muted" style="font-size:12.5px;line-height:1.7;margin:0 0 14px" data-i18n="backup_desc"></p>
+              <button class="btn" onclick="downloadBackup()"><svg><use href="#i-download"/></svg><span data-i18n="download_backup"></span></button>
+            </div>
+            <div>
+              <p class="muted" style="font-size:12.5px;line-height:1.7;margin:0 0 14px" data-i18n="restore_desc"></p>
+              <input type="file" id="restorefile" accept=".json" style="max-width:100%">
+              <button class="btn danger" style="margin-top:10px" onclick="restoreBackup()"><svg><use href="#i-upload"/></svg><span data-i18n="restore_backup"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HELP -->
+      <section id="tab-help" style="display:none">
+        <div id="helpwrap"></div>
       </section>
 
     </div>
@@ -570,49 +775,49 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 <!-- DEVICE MODAL -->
 <div class="modal" id="devmodal">
   <div class="modalbox">
-    <h3 id="devmodaltitle">Add device</h3>
-    <div class="msub">Real probes only — values the device does not expose are shown as “not supported”.</div>
+    <h3><span class="ico3d sm g-blue"><svg><use href="#i-server"/></svg></span><span id="devmodaltitle"></span></h3>
+    <div class="msub" data-i18n="devmodal_sub"></div>
     <div class="frow">
-      <div><label>Name *</label><input id="d_name" style="width:100%" placeholder="Office NVR"></div>
-      <div><label>IP address *</label><input id="d_ip" style="width:100%" placeholder="192.168.1.10"></div>
+      <div><label data-i18n="f_name"></label><input id="d_name" style="width:100%"></div>
+      <div><label data-i18n="f_ip"></label><input id="d_ip" style="width:100%" placeholder="192.168.1.10"></div>
     </div>
     <div class="frow">
-      <div><label>Type</label>
+      <div><label data-i18n="f_type"></label>
         <select id="d_type" style="width:100%">
-          <option value="generic">Network device / PC</option>
-          <option value="camera">IP camera</option>
-          <option value="dvr">DVR</option>
-          <option value="nvr">NVR</option>
-          <option value="server">Server</option>
+          <option value="generic" data-i18n="type_generic"></option>
+          <option value="camera" data-i18n="type_camera"></option>
+          <option value="dvr" data-i18n="type_dvr"></option>
+          <option value="nvr" data-i18n="type_nvr"></option>
+          <option value="server" data-i18n="type_server"></option>
         </select></div>
-      <div><label>Brand / API</label>
+      <div><label data-i18n="f_brand"></label>
         <select id="d_brand" style="width:100%">
-          <option value="auto">Auto-detect (Hikvision / Dahua / ONVIF)</option>
+          <option value="auto" data-i18n="brand_auto"></option>
           <option value="hikvision">Hikvision (ISAPI)</option>
           <option value="dahua">Dahua (HTTP CGI)</option>
           <option value="onvif">ONVIF</option>
         </select></div>
     </div>
     <div class="frow">
-      <div><label>HTTP port (ISAPI / CGI)</label><input type="number" id="d_httpport" style="width:100%" placeholder="80"></div>
-      <div><label>Location</label><input id="d_loc" style="width:100%" placeholder="Main office"></div>
+      <div><label data-i18n="f_httpport"></label><input type="number" id="d_httpport" style="width:100%" placeholder="80"></div>
+      <div><label data-i18n="f_location"></label><input id="d_loc" style="width:100%"></div>
     </div>
     <div class="frow">
-      <div><label>Client</label><input id="d_client" style="width:100%" placeholder="Acme Ltd"></div>
-      <div><label>Ping interval (s, blank = default)</label><input type="number" id="d_interval" style="width:100%"></div>
+      <div><label data-i18n="f_client"></label><input id="d_client" style="width:100%"></div>
+      <div><label data-i18n="f_interval"></label><input type="number" id="d_interval" style="width:100%"></div>
     </div>
     <div class="frow">
-      <div><label>DVR detail interval (s, blank = default)</label><input type="number" id="d_dvrint" style="width:100%"></div>
-      <div><label>Extra TCP ports (comma sep.)</label><input id="d_tcpports" style="width:100%" placeholder="80,554,8000"></div>
+      <div><label data-i18n="f_dvrint"></label><input type="number" id="d_dvrint" style="width:100%"></div>
+      <div><label data-i18n="f_tcpports"></label><input id="d_tcpports" style="width:100%" placeholder="80,554,8000"></div>
     </div>
     <div class="frow">
-      <div><label>Username (DVR / API)</label><input id="d_user" style="width:100%" placeholder="admin"></div>
-      <div><label>Password (leave blank to keep)</label><input type="password" id="d_pass" style="width:100%"></div>
+      <div><label data-i18n="f_username"></label><input id="d_user" style="width:100%"></div>
+      <div><label data-i18n="f_password_keep"></label><input type="password" id="d_pass" style="width:100%"></div>
     </div>
-    <div class="checkline"><input type="checkbox" id="d_alertoff" checked><label for="d_alertoff">Alert when this device goes offline</label></div>
+    <div class="checkline"><input type="checkbox" id="d_alertoff" checked><label for="d_alertoff" data-i18n="f_alert_off"></label></div>
     <div class="mfoot">
-      <button class="btn ghost" onclick="closeModal('devmodal')">Cancel</button>
-      <button class="btn" onclick="saveDevice()"><svg><use href="#i-check"/></svg>Save device</button>
+      <button class="btn ghost" onclick="closeModal('devmodal')" data-i18n="cancel"></button>
+      <button class="btn" onclick="saveDevice()"><svg><use href="#i-check"/></svg><span data-i18n="save_device"></span></button>
     </div>
   </div>
 </div>
@@ -620,14 +825,14 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 <!-- SCAN MODAL -->
 <div class="modal" id="scanmodal">
   <div class="modalbox">
-    <h3>Scan local network</h3>
-    <div class="msub">Pings every address of your local /24 subnet and reads the ARP table for MAC addresses. Only real replies are shown.</div>
+    <h3><span class="ico3d sm g-violet"><svg><use href="#i-scan"/></svg></span><span data-i18n="scan_title"></span></h3>
+    <div class="msub" data-i18n="scan_sub"></div>
     <div class="pbar"><div id="scanbar"></div></div>
-    <div class="muted" id="scanstatus">Idle</div>
+    <div class="muted" id="scanstatus"></div>
     <div class="tblwrap" id="scanresults" style="max-height:300px;overflow-y:auto;margin-top:12px"></div>
     <div class="mfoot">
-      <button class="btn ghost" onclick="closeModal('scanmodal')">Close</button>
-      <button class="btn" onclick="startScan()"><svg><use href="#i-scan"/></svg>Start scan</button>
+      <button class="btn ghost" onclick="closeModal('scanmodal')" data-i18n="close"></button>
+      <button class="btn" onclick="startScan()"><svg><use href="#i-scan"/></svg><span data-i18n="scan_start"></span></button>
     </div>
   </div>
 </div>
@@ -636,11 +841,11 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 <div class="modal" id="detailmodal">
   <div class="modalbox">
     <h3 id="detailtitle"></h3>
-    <div class="msub">Live state + last 24 h statistics</div>
+    <div class="msub" data-i18n="detail_sub"></div>
     <div id="detailbody"></div>
     <div class="mfoot">
-      <button class="btn ghost" onclick="closeModal('detailmodal')">Close</button>
-      <button class="btn" id="btn-checknow" onclick="checkNow()"><svg><use href="#i-refresh"/></svg>Check now</button>
+      <button class="btn ghost" onclick="closeModal('detailmodal')" data-i18n="close"></button>
+      <button class="btn" id="btn-checknow" onclick="checkNow()"><svg><use href="#i-refresh"/></svg><span data-i18n="check_now"></span></button>
     </div>
   </div>
 </div>
@@ -648,19 +853,38 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 <!-- USER MODAL -->
 <div class="modal" id="usermodal">
   <div class="modalbox" style="max-width:470px">
-    <h3>Add user</h3>
-    <div class="msub">Users sign in with their own credentials; roles control what they can manage.</div>
-    <label>Username</label><input id="u_name" style="width:100%">
-    <label>Password (min 6 chars)</label><input type="password" id="u_pass" style="width:100%">
-    <label>Role</label>
+    <h3><span class="ico3d sm g-violet"><svg><use href="#i-user"/></svg></span><span data-i18n="add_user"></span></h3>
+    <div class="msub" data-i18n="usermodal_sub"></div>
+    <label data-i18n="th_username"></label><input id="u_name" style="width:100%">
+    <label data-i18n="u_password"></label><input type="password" id="u_pass" style="width:100%">
+    <label data-i18n="th_role"></label>
     <select id="u_role" style="width:100%">
-      <option value="user">user — read-only dashboard &amp; events</option>
-      <option value="admin">admin — full management</option>
+      <option value="user" data-i18n="role_user_opt"></option>
+      <option value="admin" data-i18n="role_admin_opt"></option>
     </select>
-    <div class="checkline"><input type="checkbox" id="u_mustchange" checked><label for="u_mustchange">Ask to change password at next login</label></div>
+    <div class="checkline"><input type="checkbox" id="u_mustchange" checked><label for="u_mustchange" data-i18n="u_mustchange"></label></div>
     <div class="mfoot">
-      <button class="btn ghost" onclick="closeModal('usermodal')">Cancel</button>
-      <button class="btn" onclick="saveUser()"><svg><use href="#i-plus"/></svg>Create user</button>
+      <button class="btn ghost" onclick="closeModal('usermodal')" data-i18n="cancel"></button>
+      <button class="btn" onclick="saveUser()"><svg><use href="#i-plus"/></svg><span data-i18n="create_user"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal" id="aboutmodal">
+  <div class="modalbox" style="max-width:520px">
+    <h3><span class="ico3d sm g-indigo"><svg><use href="#i-radar"/></svg></span><span data-i18n="about_title"></span></h3>
+    <div class="msub" data-i18n="about_tag"></div>
+    <div class="aboutgrid">
+      <div class="k" data-i18n="about_name"></div><div><b>Network &amp; CCTV Monitor</b></div>
+      <div class="k" data-i18n="about_version"></div><div>v3.0.0 (2026-12)</div>
+      <div class="k" data-i18n="about_edition"></div><div data-i18n="about_edition_val"></div>
+      <div class="k" data-i18n="about_stack"></div><div data-i18n="about_stack_val"></div>
+      <div class="k" data-i18n="about_dev"></div><div data-i18n="about_dev_val"></div>
+      <div class="k" data-i18n="about_contact"></div><div><svg style="width:13px;height:13px;stroke:var(--text-3);vertical-align:-2px"><use href="#i-mail"/></svg> <span style="font-size:12.5px" data-i18n="about_contact_val"></span></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal('aboutmodal')"><svg><use href="#i-check"/></svg><span data-i18n="close"></span></button>
     </div>
   </div>
 </div>
@@ -668,6 +892,425 @@ code{background:var(--surface-3);border:1px solid var(--line);border-radius:8px;
 <div id="toast" class="toast"></div>
 <script>
 "use strict";
+/* ================= i18n ================= */
+const I18N = {
+en: {
+  login_sub:"Network, DVR / NVR & camera health — n8n + LibreChat connected",
+  f_username:"Username", f_password:"Password", sign_in:"Sign in",
+  login_hint_admin:"full management & settings", login_hint_user:"read-only dashboard & events",
+  brand_sub:"Monitor · v3.0",
+  nav_monitoring:"Monitoring", nav_dashboard:"Dashboard", nav_devices:"Devices", nav_events:"Events & History",
+  nav_admin:"Administration", nav_users:"Users", nav_activity:"Activity Log", nav_settings:"Settings",
+  nav_personal:"Personal", nav_profile:"Profile", nav_help:"Help Center",
+  p_alerts:"Active alerts", p_devices:"Devices",
+  th_status:"Status", th_device:"Device", th_type:"Type", th_latency:"Latency", th_loss:"Loss",
+  th_location:"Location", th_checks:"Checks", th_name:"Name", th_brand:"Brand", th_client:"Client",
+  th_interval:"Interval", th_actions:"Actions", th_username:"Username", th_role:"Role", th_created:"Created",
+  th_time:"Time", th_user:"User", th_action:"Action", th_detail:"Detail",
+  qa_add:"Add device", qa_scan:"Scan network",
+  all_sev:"All severities", sev_critical:"Critical", sev_warning:"Warning", sev_info:"Info",
+  all_cat:"All categories", cat_offline:"Device offline", cat_online:"Device online", cat_hdd:"HDD",
+  cat_camera:"Camera", cat_recording:"Recording", cat_unreachable:"DVR unreachable", cat_resolved:"Resolved", cat_system:"System",
+  search_ph:"Search…", clear_history:"Clear history",
+  user_accounts:"User accounts", add_user:"Add user",
+  users_hint:"admin = manage devices / settings / users · user = read-only view",
+  activity_title:"Activity log", all_actions:"All actions",
+  profile_title:"My profile", profile_displayname:"Display name", profile_language:"Language",
+  profile_theme:"Appearance", theme_light:"Light", theme_dark:"Dark", theme_system:"System default",
+  prefs_autosave:"Preferences are saved automatically to your account.",
+  sec_password:"Change password", pw_cur:"Current password", pw_new:"New password (min 6 chars)",
+  change_pw:"Change password", sec_hint:"Passwords are hashed with scrypt. Sessions expire automatically after 12 hours. After 5 failed logins the account is locked for 1 minute.",
+  s_monitoring:"Monitoring", s_interval:"Default ping interval (s)", s_dvrint:"DVR/NVR detail interval (s)",
+  s_hddwarn:"HDD warning at (%)", s_hddcrit:"HDD critical at (%)", s_renotify:"Re-alert after (min)",
+  s_retention:"History retention (days)", s_offthresh:"Failed pings before OFFLINE",
+  s_onthresh:"Successful pings before ONLINE", save_mon:"Save monitoring settings",
+  s_notify:"Notifications — n8n webhook", n_enable:"Send every alert to my n8n webhook",
+  n_url:"Webhook URL (n8n Webhook node, POST)", n_token:"Optional token header (X-Webhook-Token)",
+  n_minsev:"Notify me from severity", opt_info:"Info (every event, incl. back-online)",
+  opt_warncrit:"Warning and critical", opt_crit:"Critical only", save:"Save", test_alert:"Send test alert",
+  n_hint:"Email, Telegram, Slack… are handled by your n8n workflow — it receives JSON: severity, message, summary.",
+  integrations:"Integrations — n8n & LibreChat", api_key:"Inbound API key", header_use:"Header to use",
+  int_text:"n8n — call /api/external/status or /api/external/events with the API key header; outbound alerts are pushed to your webhook automatically. LibreChat — add an Agent Action with the OpenAPI spec /api/external/openapi.json, then ask “which devices are offline?”.",
+  copy_key:"Copy API key", open_spec:"Open OpenAPI spec",
+  backup_title:"Backup & restore", backup_desc:"Download a full JSON backup of the application data: settings, devices, users, event history, statistics and device credentials. Store it in a safe place.",
+  download_backup:"Download backup", restore_desc:"Upload a backup file to restore the application state. This replaces all current data.",
+  restore_backup:"Restore backup",
+  devmodal_sub:"Real probes only — values the device does not expose are shown as “not supported”.",
+  f_name:"Name *", f_ip:"IP address *", f_type:"Type", type_generic:"Network device / PC", type_camera:"IP camera",
+  type_dvr:"DVR", type_nvr:"NVR", type_server:"Server", f_brand:"Brand / API", brand_auto:"Auto-detect (Hikvision / Dahua / ONVIF)",
+  f_httpport:"HTTP port (ISAPI / CGI)", f_location:"Location", f_client:"Client",
+  f_interval:"Ping interval (s, blank = default)", f_dvrint:"DVR detail interval (s, blank = default)",
+  f_tcpports:"Extra TCP ports (comma sep.)", f_username:"Username (DVR / API)",
+  f_password_keep:"Password (leave blank to keep)", f_alert_off:"Alert when this device goes offline",
+  cancel:"Cancel", save_device:"Save device",
+  scan_title:"Scan local network",
+  scan_sub:"Pings every address of your local /24 subnet and reads the ARP table for MAC addresses. Only real replies are shown.",
+  close:"Close", scan_start:"Start scan",
+  detail_sub:"Live state + last 24 h statistics", check_now:"Check now",
+  usermodal_sub:"Users sign in with their own credentials; roles control what they can manage.",
+  u_password:"Password (min 6 chars)", role_user_opt:"user — read-only dashboard & events",
+  role_admin_opt:"admin — full management", u_mustchange:"Ask to change password at next login", create_user:"Create user",
+  about_title:"About", about_tag:"Professional network & CCTV infrastructure monitoring",
+  about_name:"Application", about_version:"Version", about_edition:"Edition", about_edition_val:"Docker / Node.js — zero external dependencies",
+  about_stack:"Components", about_stack_val:"Monitoring engine, REST API, n8n & LibreChat integrations, multi-user, activity log, backups",
+  about_dev:"Developed by", about_dev_val:"NMC Team — premium monitoring suite",
+  about_contact:"Contact", about_contact_val:"Contact your system administrator for support.",
+  notif_title:"Notifications", notif_markread:"Mark all read", notif_empty:"No notifications yet",
+  sub_dashboard:"Live overview of your infrastructure",
+  sub_devices:"Add, edit and manage everything you monitor",
+  sub_events:"Full alert timeline with filters and exports",
+  sub_users:"Accounts and roles — admin manages, user observes",
+  sub_activity:"Who did what, and when — full audit trail",
+  sub_settings:"Monitoring thresholds, notifications, integrations, backup",
+  sub_profile:"Personal preferences and security",
+  sub_help:"Guides, FAQ and support",
+  c_total:"Total devices", c_total_h:n=>`${n.dvr_total} DVR / NVR`,
+  c_online:"Online", c_online_h:"responding to probes",
+  c_offline:"Offline", c_offline_h:"no reply from probes",
+  c_warnings:"Active warnings", c_warnings_h:n=>`${n.critical_active} critical`,
+  c_hdd:"HDD health", c_alerting:"Devices alerting", c_alerting_h:"with at least one active alert",
+  qa_checkall:"Check all", qa_checkall_s:"Run an immediate probe on every device",
+  qa_export_s:"Download the full report", qa_help:"Help center", qa_help_s:"Guides and FAQ",
+  no_alerts:"No active alerts — everything is calm",
+  no_devices:"No devices yet — add your first one, or scan the network",
+  loading:"Loading…", st_online:"online", st_offline:"OFFLINE", st_pending:"pending",
+  ago_s:n=>`${n} s ago`, ago_m:n=>`${n} min ago`, ago_h:n=>`${n} h ago`, ago_d:n=>`${n} d ago`,
+  found_n:n=>`Found ${n} device(s)`, devices_n:n=>`${n} device(s)`,
+  t_device_saved:"Device saved", t_device_removed:"Device removed", t_check_requested:"Immediate check requested",
+  t_user_created:"User created", t_user_deleted:"User deleted", t_role_updated:"Role updated",
+  t_pw_changed:"Password changed", t_apikey_copied:"API key copied", t_history_cleared:"History cleared",
+  t_prefs_saved:"Preferences saved", t_backup_done:"Backup downloaded", t_restored:"Backup restored successfully",
+  t_test_sent:"Test alert requested",
+  c_del_device:n=>`Remove device "${n}"?`, c_del_user:n=>`Delete user "${n}"?`,
+  c_clear:"Delete ALL stored event history?", c_restore:"Replace ALL current data with this backup file?",
+  scan_idle:"Idle", scan_running:"Scanning…", scan_err:"Error",
+  arp_only:"ARP only (no ping reply)", uptime24:"Uptime (24 h)", no_data:"no data yet",
+  last_check:"Last check", latency_loss:"Latency / loss", loc_client:"Location / client",
+  model:"Model", serial:"Serial", firmware:"Firmware", temperature:"Temperature",
+  hdd_status:"HDD status", cam_channels:"Camera channels", recording:"Recording",
+  rec_on:n=>`recording on ${n.r} of ${n.t} channel(s)`, not_supported:"Not supported by this device / API",
+  active_alerts:"Active alerts", type_brand:"Type / brand", detected:"detected",
+  rec_na:"REC n/a", hdd_na:"HDD n/a", hdd_ok:"HDD ok", hdd_warn:"HDD warning", hdd_crit:"HDD critical",
+  must_change_pw:"must change pw", you:"(you)", make_user:"Make user", make_admin:"Make admin", delete:"Delete",
+  role_admin:"admin", role_user:"user",
+  act_empty:"No activity recorded yet",
+  export_title:"Network & CCTV Monitor — report", export_generated:"Generated",
+  export_devices:"Devices report", export_events:"Events report", export_activity:"Activity log report",
+  help_getting_started:"Getting started",
+  help_getting_started_body:"<b>1. Add devices</b> — open the Devices tab and click “Add device”, or use “Scan network” to discover everything that answers on your LAN.<br><b>2. Set credentials</b> — for DVR / NVR units, enter the admin username and password so the monitor can read HDD, camera and recording status.<br><b>3. Watch the dashboard</b> — devices are probed automatically every interval; alerts appear instantly in the dashboard and in the bell menu.<br><b>4. Integrate</b> — connect n8n and LibreChat from Settings → Integrations to push alerts to email, Telegram, Slack…",
+  help_alerts:"How alerts work",
+  help_alerts_body:"A device is marked OFFLINE after the configured number of failed pings, and back ONLINE after enough successful ones (this prevents flapping). HDD usage, lost camera channels and stopped recordings raise warning or critical alerts based on the thresholds in Settings. Every alert is sent to your n8n webhook (if enabled) and kept in the Events history with filters and export.",
+  help_roles:"Roles & permissions",
+  help_roles_body:"<b>admin</b> — full control: manage devices, run scans, change settings, manage users, download backups, read the activity log.<br><b>user</b> — read-only: dashboard, device details and event history. Users can always change their own password and preferences in Profile. The last admin cannot be deleted, and after 5 failed login attempts the account is temporarily locked.",
+  help_backup:"Backup & restore",
+  help_backup_body:"Download a full backup (Settings → Backup & restore) to get one JSON file with settings, devices, users, history and credentials. Restore it on any instance by uploading the same file — all current data is replaced. Take a backup before migrating the server or upgrading.",
+  help_integrations:"n8n & LibreChat",
+  help_integrations_body:"<b>Outbound (alerts)</b> — enable the n8n webhook in Settings → Notifications; every alert is POSTed as JSON with severity, message and summary, so your workflow can relay it to email, Telegram, Slack…<br><b>Inbound (queries)</b> — call /api/external/status or /api/external/events with the X-API-Key header shown in Settings. For LibreChat, add an Agent Action pointing to /api/external/openapi.json and ask questions like “which devices are offline?”.",
+  faq_not_supported:"Why do some values show “not supported”?",
+  faq_not_supported_body:"The monitor only displays real values read from the device APIs (ISAPI, CGI, ONVIF). If a camera or recorder does not expose a value — for example temperature on an older DVR — it is honestly shown as “not supported” instead of a fake number.",
+  faq_interval:"Which ping interval should I choose?",
+  faq_interval_body:"60 s is a good default for most networks; use 10–30 s for critical infrastructure and 300 s for large fleets. DVR/NVR detail probes (HDD, cameras) run less often (default 300 s) to limit load on the recorders.",
+  faq_offline:"My device shows OFFLINE but it works — why?",
+  faq_offline_body:"Some devices block ICMP ping. If TCP checks (ports 80, 554, 8000…) succeed, the status shows “online (ICMP blocked, TCP ok)”. If it is truly OFFLINE, check the IP, VLAN and firewall rules.",
+  help_support:"Support",
+  help_support_body:"If something does not work as expected: check the Activity log to see recent changes, the Events history for the exact error messages, and your n8n execution log for webhook delivery. Then contact your administrator with the relevant entries.",
+},
+fr: {
+  login_sub:"Santé réseau, DVR / NVR et caméras — connecté à n8n + LibreChat",
+  f_username:"Nom d'utilisateur", f_password:"Mot de passe", sign_in:"Se connecter",
+  login_hint_admin:"gestion complète et réglages", login_hint_user:"tableau de bord et événements en lecture seule",
+  brand_sub:"Moniteur · v3.0",
+  nav_monitoring:"Supervision", nav_dashboard:"Tableau de bord", nav_devices:"Équipements", nav_events:"Événements & historique",
+  nav_admin:"Administration", nav_users:"Utilisateurs", nav_activity:"Journal d'activité", nav_settings:"Paramètres",
+  nav_personal:"Personnel", nav_profile:"Profil", nav_help:"Centre d'aide",
+  p_alerts:"Alertes actives", p_devices:"Équipements",
+  th_status:"État", th_device:"Équipement", th_type:"Type", th_latency:"Latence", th_loss:"Perte",
+  th_location:"Emplacement", th_checks:"Contrôles", th_name:"Nom", th_brand:"Marque", th_client:"Client",
+  th_interval:"Intervalle", th_actions:"Actions", th_username:"Utilisateur", th_role:"Rôle", th_created:"Créé le",
+  th_time:"Heure", th_user:"Utilisateur", th_action:"Action", th_detail:"Détail",
+  qa_add:"Ajouter un équipement", qa_scan:"Scanner le réseau",
+  all_sev:"Toutes les gravités", sev_critical:"Critique", sev_warning:"Avertissement", sev_info:"Info",
+  all_cat:"Toutes les catégories", cat_offline:"Équipement hors ligne", cat_online:"Équipement en ligne", cat_hdd:"Disque dur",
+  cat_camera:"Caméra", cat_recording:"Enregistrement", cat_unreachable:"DVR injoignable", cat_resolved:"Résolu", cat_system:"Système",
+  search_ph:"Rechercher…", clear_history:"Effacer l'historique",
+  user_accounts:"Comptes utilisateurs", add_user:"Ajouter un utilisateur",
+  users_hint:"admin = gère équipements / réglages / utilisateurs · user = consultation seule",
+  activity_title:"Journal d'activité", all_actions:"Toutes les actions",
+  profile_title:"Mon profil", profile_displayname:"Nom affiché", profile_language:"Langue",
+  profile_theme:"Apparence", theme_light:"Clair", theme_dark:"Sombre", theme_system:"Valeur du système",
+  prefs_autosave:"Les préférences sont enregistrées automatiquement dans votre compte.",
+  sec_password:"Changer le mot de passe", pw_cur:"Mot de passe actuel", pw_new:"Nouveau mot de passe (min 6 caractères)",
+  change_pw:"Changer le mot de passe", sec_hint:"Les mots de passe sont hachés avec scrypt. Les sessions expirent après 12 heures. Après 5 échecs de connexion, le compte est verrouillé 1 minute.",
+  s_monitoring:"Supervision", s_interval:"Intervalle de ping par défaut (s)", s_dvrint:"Intervalle détaillé DVR/NVR (s)",
+  s_hddwarn:"Alerte disque à (%)", s_hddcrit:"Critique disque à (%)", s_renotify:"Ré-alerter après (min)",
+  s_retention:"Conservation de l'historique (jours)", s_offthresh:"Pings échoués avant HORS LIGNE",
+  s_onthresh:"Pings réussis avant EN LIGNE", save_mon:"Enregistrer les réglages",
+  s_notify:"Notifications — webhook n8n", n_enable:"Envoyer chaque alerte à mon webhook n8n",
+  n_url:"URL du webhook (nœud Webhook n8n, POST)", n_token:"En-tête de token optionnel (X-Webhook-Token)",
+  n_minsev:"Me notifier à partir de", opt_info:"Info (chaque événement, y compris le retour en ligne)",
+  opt_warncrit:"Avertissements et critiques", opt_crit:"Critiques uniquement", save:"Enregistrer", test_alert:"Envoyer une alerte test",
+  n_hint:"E-mail, Telegram, Slack… sont gérés par votre workflow n8n — il reçoit du JSON : severity, message, summary.",
+  integrations:"Intégrations — n8n & LibreChat", api_key:"Clé API entrante", header_use:"En-tête à utiliser",
+  int_text:"n8n — appelez /api/external/status ou /api/external/events avec l'en-tête de clé API ; les alertes sortantes sont poussées vers votre webhook automatiquement. LibreChat — ajoutez une Agent Action avec la spec OpenAPI /api/external/openapi.json, puis demandez « quels équipements sont hors ligne ? ».",
+  copy_key:"Copier la clé API", open_spec:"Ouvrir la spec OpenAPI",
+  backup_title:"Sauvegarde & restauration", backup_desc:"Téléchargez une sauvegarde JSON complète des données : réglages, équipements, utilisateurs, historique, statistiques et identifiants des équipements. Conservez-la en lieu sûr.",
+  download_backup:"Télécharger la sauvegarde", restore_desc:"Importez un fichier de sauvegarde pour restaurer l'état de l'application. Toutes les données actuelles seront remplacées.",
+  restore_backup:"Restaurer la sauvegarde",
+  devmodal_sub:"Sondes réelles uniquement — les valeurs non exposées par l'équipement apparaissent comme « non disponible ».",
+  f_name:"Nom *", f_ip:"Adresse IP *", f_type:"Type", type_generic:"Équipement réseau / PC", type_camera:"Caméra IP",
+  type_dvr:"DVR", type_nvr:"NVR", type_server:"Serveur", f_brand:"Marque / API", brand_auto:"Détection auto (Hikvision / Dahua / ONVIF)",
+  f_httpport:"Port HTTP (ISAPI / CGI)", f_location:"Emplacement", f_client:"Client",
+  f_interval:"Intervalle de ping (s, vide = défaut)", f_dvrint:"Intervalle détaillé DVR (s, vide = défaut)",
+  f_tcpports:"Ports TCP supplémentaires (séparés par des virgules)", f_username:"Utilisateur (DVR / API)",
+  f_password_keep:"Mot de passe (laisser vide pour conserver)", f_alert_off:"Alerter quand cet équipement tombe hors ligne",
+  cancel:"Annuler", save_device:"Enregistrer l'équipement",
+  scan_title:"Scanner le réseau local",
+  scan_sub:"Ping chaque adresse de votre sous-réseau /24 et lit la table ARP pour les adresses MAC. Seules les réponses réelles sont affichées.",
+  close:"Fermer", scan_start:"Lancer le scan",
+  detail_sub:"État en direct + statistiques sur 24 h", check_now:"Contrôler maintenant",
+  usermodal_sub:"Les utilisateurs se connectent avec leurs propres identifiants ; les rôles contrôlent ce qu'ils peuvent gérer.",
+  u_password:"Mot de passe (min 6 caractères)", role_user_opt:"user — consultation seule",
+  role_admin_opt:"admin — gestion complète", u_mustchange:"Demander un changement de mot de passe à la prochaine connexion", create_user:"Créer l'utilisateur",
+  about_title:"À propos", about_tag:"Supervision professionnelle des réseaux et de la vidéosurveillance",
+  about_name:"Application", about_version:"Version", about_edition:"Édition", about_edition_val:"Docker / Node.js — zéro dépendance externe",
+  about_stack:"Composants", about_stack_val:"Moteur de supervision, API REST, intégrations n8n & LibreChat, multi-utilisateurs, journal d'activité, sauvegardes",
+  about_dev:"Développé par", about_dev_val:"Équipe NMC — suite de supervision premium",
+  about_contact:"Contact", about_contact_val:"Contactez votre administrateur système pour toute assistance.",
+  notif_title:"Notifications", notif_markread:"Tout marquer comme lu", notif_empty:"Aucune notification pour le moment",
+  sub_dashboard:"Vue en direct de votre infrastructure",
+  sub_devices:"Ajoutez, modifiez et gérez tout ce que vous surveillez",
+  sub_events:"Chronologie complète des alertes avec filtres et exports",
+  sub_users:"Comptes et rôles — l'admin gère, l'utilisateur consulte",
+  sub_activity:"Qui a fait quoi, et quand — piste d'audit complète",
+  sub_settings:"Seuils, notifications, intégrations, sauvegarde",
+  sub_profile:"Préférences personnelles et sécurité",
+  sub_help:"Guides, FAQ et assistance",
+  c_total:"Équipements", c_total_h:n=>`${n.dvr_total} DVR / NVR`,
+  c_online:"En ligne", c_online_h:"répondent aux sondes",
+  c_offline:"Hors ligne", c_offline_h:"aucune réponse des sondes",
+  c_warnings:"Alertes actives", c_warnings_h:n=>`${n.critical_active} critiques`,
+  c_hdd:"Santé disques", c_alerting:"Équipements en alerte", c_alerting_h:"avec au moins une alerte active",
+  qa_checkall:"Tout contrôler", qa_checkall_s:"Sonde immédiate sur chaque équipement",
+  qa_export_s:"Télécharger le rapport complet", qa_help:"Centre d'aide", qa_help_s:"Guides et FAQ",
+  no_alerts:"Aucune alerte active — tout est calme",
+  no_devices:"Aucun équipement — ajoutez le premier ou scannez le réseau",
+  loading:"Chargement…", st_online:"en ligne", st_offline:"HORS LIGNE", st_pending:"en attente",
+  ago_s:n=>`il y a ${n} s`, ago_m:n=>`il y a ${n} min`, ago_h:n=>`il y a ${n} h`, ago_d:n=>`il y a ${n} j`,
+  found_n:n=>`${n} équipement(s) trouvé(s)`, devices_n:n=>`${n} équipement(s)`,
+  t_device_saved:"Équipement enregistré", t_device_removed:"Équipement supprimé", t_check_requested:"Contrôle immédiat demandé",
+  t_user_created:"Utilisateur créé", t_user_deleted:"Utilisateur supprimé", t_role_updated:"Rôle mis à jour",
+  t_pw_changed:"Mot de passe modifié", t_apikey_copied:"Clé API copiée", t_history_cleared:"Historique effacé",
+  t_prefs_saved:"Préférences enregistrées", t_backup_done:"Sauvegarde téléchargée", t_restored:"Sauvegarde restaurée avec succès",
+  t_test_sent:"Alerte test demandée",
+  c_del_device:n=>`Supprimer l'équipement « ${n} » ?`, c_del_user:n=>`Supprimer l'utilisateur « ${n} » ?`,
+  c_clear:"Effacer TOUT l'historique des événements ?", c_restore:"Remplacer TOUTES les données actuelles par ce fichier de sauvegarde ?",
+  scan_idle:"Inactif", scan_running:"Scan en cours…", scan_err:"Erreur",
+  arp_only:"ARP uniquement (pas de réponse au ping)", uptime24:"Disponibilité (24 h)", no_data:"pas encore de données",
+  last_check:"Dernier contrôle", latency_loss:"Latence / perte", loc_client:"Emplacement / client",
+  model:"Modèle", serial:"N° de série", firmware:"Micrologiciel", temperature:"Température",
+  hdd_status:"État des disques", cam_channels:"Canaux caméra", recording:"Enregistrement",
+  rec_on:n=>`enregistrement sur ${n.r} de ${n.t} canal(aux)`, not_supported:"Non disponible sur cet équipement / cette API",
+  active_alerts:"Alertes actives", type_brand:"Type / marque", detected:"détecté",
+  rec_na:"REC n/d", hdd_na:"HDD n/d", hdd_ok:"HDD ok", hdd_warn:"HDD avertissement", hdd_crit:"HDD critique",
+  must_change_pw:"doit changer le mdp", you:"(vous)", make_user:"Rendre user", make_admin:"Rendre admin", delete:"Supprimer",
+  role_admin:"admin", role_user:"user",
+  act_empty:"Aucune activité enregistrée",
+  export_title:"Network & CCTV Monitor — rapport", export_generated:"Généré le",
+  export_devices:"Rapport des équipements", export_events:"Rapport des événements", export_activity:"Journal d'activité",
+  help_getting_started:"Premiers pas",
+  help_getting_started_body:"<b>1. Ajoutez vos équipements</b> — ouvrez l'onglet Équipements et cliquez « Ajouter un équipement », ou utilisez « Scanner le réseau » pour découvrir tout ce qui répond sur votre LAN.<br><b>2. Renseignez les identifiants</b> — pour les DVR / NVR, saisissez le nom d'utilisateur et le mot de passe admin afin que le moniteur puisse lire l'état des disques, caméras et enregistrements.<br><b>3. Surveillez le tableau de bord</b> — les équipements sont sondés automatiquement à chaque intervalle ; les alertes apparaissent instantanément sur le tableau de bord et dans la cloche.<br><b>4. Intégrez</b> — connectez n8n et LibreChat depuis Paramètres → Intégrations pour relayer les alertes vers e-mail, Telegram, Slack…",
+  help_alerts:"Fonctionnement des alertes",
+  help_alerts_body:"Un équipement est marqué HORS LIGNE après le nombre configuré de pings échoués, et revient EN LIGNE après assez de pings réussis (cela évite les alertes instables). L'utilisation des disques, les canaux caméra perdus et les enregistrements arrêtés déclenchent des alertes avertissement ou critique selon les seuils des Paramètres. Chaque alerte est envoyée à votre webhook n8n (si activé) et conservée dans l'historique des Événements avec filtres et export.",
+  help_roles:"Rôles & permissions",
+  help_roles_body:"<b>admin</b> — contrôle total : gérer les équipements, lancer des scans, modifier les réglages, gérer les utilisateurs, télécharger les sauvegardes, consulter le journal d'activité.<br><b>user</b> — lecture seule : tableau de bord, détails des équipements et historique des événements. Chaque utilisateur peut toujours changer son mot de passe et ses préférences dans Profil. Le dernier admin ne peut pas être supprimé, et après 5 tentatives échouées le compte est verrouillé temporairement.",
+  help_backup:"Sauvegarde & restauration",
+  help_backup_body:"Téléchargez une sauvegarde complète (Paramètres → Sauvegarde & restauration) : un seul fichier JSON avec réglages, équipements, utilisateurs, historique et identifiants. Restaurez-le sur n'importe quelle instance en important le même fichier — toutes les données actuelles sont remplacées. Faites une sauvegarde avant toute migration ou mise à niveau.",
+  help_integrations:"n8n & LibreChat",
+  help_integrations_body:"<b>Sortant (alertes)</b> — activez le webhook n8n dans Paramètres → Notifications ; chaque alerte est envoyée en POST JSON avec severity, message et summary, pour être relayée vers e-mail, Telegram, Slack…<br><b>Entrant (requêtes)</b> — appelez /api/external/status ou /api/external/events avec l'en-tête X-API-Key affiché dans les Paramètres. Pour LibreChat, ajoutez une Agent Action pointant vers /api/external/openapi.json et posez des questions comme « quels équipements sont hors ligne ? ».",
+  faq_not_supported:"Pourquoi certaines valeurs affichent « non disponible » ?",
+  faq_not_supported_body:"Le moniteur n'affiche que des valeurs réelles lues depuis les API des équipements (ISAPI, CGI, ONVIF). Si une caméra ou un enregistreur n'expose pas une valeur — par exemple la température sur un ancien DVR — elle est honnêtement indiquée « non disponible » au lieu d'un faux chiffre.",
+  faq_interval:"Quel intervalle de ping choisir ?",
+  faq_interval_body:"60 s est une bonne valeur par défaut pour la plupart des réseaux ; 10–30 s pour les infrastructures critiques, 300 s pour de grands parcs. Les sondes détaillées DVR/NVR (disques, caméras) s'exécutent moins souvent (300 s par défaut) pour limiter la charge des enregistreurs.",
+  faq_offline:"Mon équipement est HORS LIGNE mais il fonctionne — pourquoi ?",
+  faq_offline_body:"Certains équipements bloquent le ping ICMP. Si les contrôles TCP (ports 80, 554, 8000…) réussissent, l'état affiche « en ligne (ICMP bloqué, TCP ok) ». S'il est réellement hors ligne, vérifiez l'IP, le VLAN et les règles de pare-feu.",
+  help_support:"Assistance",
+  help_support_body:"Si quelque chose ne fonctionne pas comme prévu : consultez le Journal d'activité pour les changements récents, l'historique des Événements pour les messages d'erreur exacts, et le journal d'exécution n8n pour la livraison des webhooks. Puis contactez votre administrateur avec les entrées concernées.",
+},
+ar: {
+  login_sub:"مراقبة الشبكة وأجهزة DVR / NVR والكاميرات — متصل بـ n8n و LibreChat",
+  f_username:"اسم المستخدم", f_password:"كلمة المرور", sign_in:"تسجيل الدخول",
+  login_hint_admin:"إدارة كاملة والإعدادات", login_hint_user:"عرض لوحة القيادة والأحداث فقط",
+  brand_sub:"المراقب · v3.0",
+  nav_monitoring:"المراقبة", nav_dashboard:"لوحة القيادة", nav_devices:"الأجهزة", nav_events:"الأحداث والسجل",
+  nav_admin:"الإدارة", nav_users:"المستخدمون", nav_activity:"سجل النشاط", nav_settings:"الإعدادات",
+  nav_personal:"شخصي", nav_profile:"الملف الشخصي", nav_help:"مركز المساعدة",
+  p_alerts:"التنبيهات النشطة", p_devices:"الأجهزة",
+  th_status:"الحالة", th_device:"الجهاز", th_type:"النوع", th_latency:"زمن الاستجابة", th_loss:"فقدان الحزم",
+  th_location:"الموقع", th_checks:"الفحوصات", th_name:"الاسم", th_brand:"العلامة التجارية", th_client:"العميل",
+  th_interval:"الفاصل الزمني", th_actions:"إجراءات", th_username:"اسم المستخدم", th_role:"الدور", th_created:"تاريخ الإنشاء",
+  th_time:"الوقت", th_user:"المستخدم", th_action:"الإجراء", th_detail:"التفاصيل",
+  qa_add:"إضافة جهاز", qa_scan:"فحص الشبكة",
+  all_sev:"كل الدرجات", sev_critical:"حرج", sev_warning:"تحذير", sev_info:"معلومة",
+  all_cat:"كل الفئات", cat_offline:"الجهاز غير متصل", cat_online:"الجهاز متصل", cat_hdd:"القرص الصلب",
+  cat_camera:"الكاميرا", cat_recording:"التسجيل", cat_unreachable:"DVR غير قابل للوصول", cat_resolved:"تم الحل", cat_system:"النظام",
+  search_ph:"بحث…", clear_history:"مسح السجل",
+  user_accounts:"حسابات المستخدمين", add_user:"إضافة مستخدم",
+  users_hint:"المدير = إدارة الأجهزة / الإعدادات / المستخدمين · المستخدم = عرض فقط",
+  activity_title:"سجل النشاط", all_actions:"كل الإجراءات",
+  profile_title:"ملفي الشخصي", profile_displayname:"الاسم المعروض", profile_language:"اللغة",
+  profile_theme:"المظهر", theme_light:"فاتح", theme_dark:"داكن", theme_system:"إعداد النظام",
+  prefs_autosave:"يتم حفظ التفضيلات تلقائياً في حسابك.",
+  sec_password:"تغيير كلمة المرور", pw_cur:"كلمة المرور الحالية", pw_new:"كلمة المرور الجديدة (6 أحرف على الأقل)",
+  change_pw:"تغيير كلمة المرور", sec_hint:"يتم تشفير كلمات المرور باستخدام scrypt. تنتهي الجلسات تلقائياً بعد 12 ساعة. بعد 5 محاولات دخول فاشلة يُقفل الحساب لمدة دقيقة.",
+  s_monitoring:"المراقبة", s_interval:"فاصل ping الافتراضي (ث)", s_dvrint:"فاصل فحص DVR/NVR التفصيلي (ث)",
+  s_hddwarn:"تنبيه القرص عند (%)", s_hddcrit:"حالة حرجة للقرص عند (%)", s_renotify:"إعادة التنبيه بعد (دقيقة)",
+  s_retention:"الاحتفاظ بالسجل (أيام)", s_offthresh:"عدد pings الفاشلة قبل عدم الاتصال",
+  s_onthresh:"عدد pings الناجحة قبل الاتصال", save_mon:"حفظ إعدادات المراقبة",
+  s_notify:"الإشعارات — webhook ن8ن", n_enable:"إرسال كل تنبيه إلى webhook الخاص بي في n8n",
+  n_url:"عنوان URL الخاص بالـ webhook", n_token:"رمز الترويسة الاختياري (X-Webhook-Token)",
+  n_minsev:"إشعاري من درجة", opt_info:"معلومة (كل حدث، بما في ذلك العودة للاتصال)",
+  opt_warncrit:"تحذير وحرج", opt_crit:"الحرجة فقط", save:"حفظ", test_alert:"إرسال تنبيه تجريبي",
+  n_hint:"يتم التعامل مع البريد الإلكتروني وتيليجرام وSlack عبر سير عمل n8n — يستقبل JSON: severity, message, summary.",
+  integrations:"التكاملات — n8n و LibreChat", api_key:"مفتاح API الوارد", header_use:"الترويسة المستخدمة",
+  int_text:"n8n — استدعِ /api/external/status أو /api/external/events مع ترويسة مفتاح API؛ ويتم دفع التنبيهات الصادرة إلى webhook تلقائياً. LibreChat — أضف Agent Action بمواصفات OpenAPI /api/external/openapi.json ثم اسأل «ما الأجهزة غير المتصلة؟».",
+  copy_key:"نسخ مفتاح API", open_spec:"فتح مواصفات OpenAPI",
+  backup_title:"النسخ الاحتياطي والاستعادة", backup_desc:"قم بتنزيل نسخة احتياطية JSON كاملة من بيانات التطبيق: الإعدادات والأجهزة والمستخدمون وسجل الأحداث والإحصائيات وبيانات اعتماد الأجهزة. احفظها في مكان آمن.",
+  download_backup:"تنزيل النسخة الاحتياطية", restore_desc:"ارفع ملف النسخة الاحتياطية لاستعادة حالة التطبيق. سيتم استبدال جميع البيانات الحالية.",
+  restore_backup:"استعادة النسخة الاحتياطية",
+  devmodal_sub:"فحوصات حقيقية فقط — القيم التي لا يوفرها الجهاز تظهر كـ «غير مدعوم».",
+  f_name:"الاسم *", f_ip:"عنوان IP *", f_type:"النوع", type_generic:"جهاز شبكة / كمبيوتر", type_camera:"كاميرا IP",
+  type_dvr:"DVR", type_nvr:"NVR", type_server:"خادم", f_brand:"العلامة / API", brand_auto:"اكتشاف تلقائي (Hikvision / Dahua / ONVIF)",
+  f_httpport:"منفذ HTTP (ISAPI / CGI)", f_location:"الموقع", f_client:"العميل",
+  f_interval:"فاصل ping (ث، فارغ = الافتراضي)", f_dvrint:"فاصل فحص DVR التفصيلي (ث، فارغ = الافتراضي)",
+  f_tcpports:"منافذ TCP إضافية (مفصولة بفواصل)", f_username:"اسم المستخدم (DVR / API)",
+  f_password_keep:"كلمة المرور (اتركها فارغة للإبقاء)", f_alert_off:"التنبيه عند انقطاع هذا الجهاز",
+  cancel:"إلغاء", save_device:"حفظ الجهاز",
+  scan_title:"فحص الشبكة المحلية",
+  scan_sub:"يرسل ping لكل عنوان في الشبكة الفرعية /24 المحلية ويقرأ جدول ARP للحصول على عناوين MAC. تُعرض الردود الحقيقية فقط.",
+  close:"إغلاق", scan_start:"بدء الفحص",
+  detail_sub:"الحالة المباشرة + إحصائيات آخر 24 ساعة", check_now:"فحص الآن",
+  usermodal_sub:"يسجل المستخدمون الدخول ببياناتهم الخاصة؛ وتحدد الأدوار ما يمكنهم إدارته.",
+  u_password:"كلمة المرور (6 أحرف على الأقل)", role_user_opt:"مستخدم — عرض فقط",
+  role_admin_opt:"مدير — إدارة كاملة", u_mustchange:"طلب تغيير كلمة المرور عند الدخول التالي", create_user:"إنشاء المستخدم",
+  about_title:"حول التطبيق", about_tag:"مراقبة احترافية للشبكات وأنظمة المراقبة بالكاميرات",
+  about_name:"التطبيق", about_version:"الإصدار", about_edition:"الإصدار التقني", about_edition_val:"Docker / Node.js — بدون تبعيات خارجية",
+  about_stack:"المكونات", about_stack_val:"محرك مراقبة، API REST، تكامل n8n و LibreChat، متعدد المستخدمين، سجل نشاط، نسخ احتياطي",
+  about_dev:"المطوّر", about_dev_val:"فريق NMC — مجموعة مراقبة متقدمة",
+  about_contact:"التواصل", about_contact_val:"تواصل مع مدير النظام الخاص بك للحصول على الدعم.",
+  notif_title:"الإشعارات", notif_markread:"تحديد الكل كمقروء", notif_empty:"لا توجد إشعارات بعد",
+  sub_dashboard:"نظرة مباشرة على البنية التحتية لديك",
+  sub_devices:"أضف وعدّل وأدر كل ما تراقبه",
+  sub_events:"الجدول الزمني الكامل للتنبيهات مع الفلاتر والتصدير",
+  sub_users:"الحسابات والأدوار — المدير يدير، المستخدم يراقب",
+  sub_activity:"من فعل ماذا ومتى — سجل تدقيق كامل",
+  sub_settings:"عتبات المراقبة والإشعارات والتكاملات والنسخ الاحتياطي",
+  sub_profile:"التفضيلات الشخصية والأمان",
+  sub_help:"الأدلة والأسئلة الشائعة والدعم",
+  c_total:"إجمالي الأجهزة", c_total_h:n=>`${n.dvr_total} DVR / NVR`,
+  c_online:"متصل", c_online_h:"يستجيب للفحوصات",
+  c_offline:"غير متصل", c_offline_h:"لا رد من الفحوصات",
+  c_warnings:"تنبيهات نشطة", c_warnings_h:n=>`${n.critical_active} حرجة`,
+  c_hdd:"صحة الأقراص", c_alerting:"أجهزة مُنبهة", c_alerting_h:"لها تنبيه نشط واحد على الأقل",
+  qa_checkall:"فحص الكل", qa_checkall_s:"فحص فوري لكل جهاز",
+  qa_export_s:"تنزيل التقرير الكامل", qa_help:"مركز المساعدة", qa_help_s:"الأدلة والأسئلة الشائعة",
+  no_alerts:"لا توجد تنبيهات نشطة — كل شيء هادئ",
+  no_devices:"لا توجد أجهزة بعد — أضف أول جهاز أو افحص الشبكة",
+  loading:"جارٍ التحميل…", st_online:"متصل", st_offline:"غير متصل", st_pending:"قيد الانتظار",
+  ago_s:n=>`قبل ${n} ث`, ago_m:n=>`قبل ${n} د`, ago_h:n=>`قبل ${n} س`, ago_d:n=>`قبل ${n} ي`,
+  found_n:n=>`تم العثور على ${n} جهاز`, devices_n:n=>`${n} جهاز`,
+  t_device_saved:"تم حفظ الجهاز", t_device_removed:"تمت إزالة الجهاز", t_check_requested:"تم طلب فحص فوري",
+  t_user_created:"تم إنشاء المستخدم", t_user_deleted:"تم حذف المستخدم", t_role_updated:"تم تحديث الدور",
+  t_pw_changed:"تم تغيير كلمة المرور", t_apikey_copied:"تم نسخ مفتاح API", t_history_cleared:"تم مسح السجل",
+  t_prefs_saved:"تم حفظ التفضيلات", t_backup_done:"تم تنزيل النسخة الاحتياطية", t_restored:"تمت استعادة النسخة الاحتياطية بنجاح",
+  t_test_sent:"تم طلب التنبيه التجريبي",
+  c_del_device:n=>`إزالة الجهاز «${n}»؟`, c_del_user:n=>`حذف المستخدم «${n}»؟`,
+  c_clear:"حذف كل سجل الأحداث المخزن؟", c_restore:"استبدال جميع البيانات الحالية بملف النسخة الاحتياطية هذا؟",
+  scan_idle:"خامل", scan_running:"جارٍ الفحص…", scan_err:"خطأ",
+  arp_only:"ARP فقط (لا رد على ping)", uptime24:"الجهوزية (24 ساعة)", no_data:"لا توجد بيانات بعد",
+  last_check:"آخر فحص", latency_loss:"زمن الاستجابة / الفقدان", loc_client:"الموقع / العميل",
+  model:"الطراز", serial:"الرقم التسلسلي", firmware:"البرنامج الثابت", temperature:"درجة الحرارة",
+  hdd_status:"حالة الأقراص", cam_channels:"قنوات الكاميرات", recording:"التسجيل",
+  rec_on:n=>`التسجيل على ${n.r} من ${n.t} قناة`, not_supported:"غير مدعوم من هذا الجهاز / API",
+  active_alerts:"التنبيهات النشطة", type_brand:"النوع / العلامة", detected:"مكتشف",
+  rec_na:"تسجيل غير متاح", hdd_na:"قرص غير متاح", hdd_ok:"القرص سليم", hdd_warn:"تحذير القرص", hdd_crit:"القرص حرج",
+  must_change_pw:"يجب تغيير كلمة المرور", you:"(أنت)", make_user:"تحويل لمستخدم", make_admin:"تحويل لمدير", delete:"حذف",
+  role_admin:"مدير", role_user:"مستخدم",
+  act_empty:"لا يوجد نشاط مسجل بعد",
+  export_title:"Network & CCTV Monitor — تقرير", export_generated:"تم إنشاؤه",
+  export_devices:"تقرير الأجهزة", export_events:"تقرير الأحداث", export_activity:"تقرير سجل النشاط",
+  help_getting_started:"البداية السريعة",
+  help_getting_started_body:"<b>1. أضف الأجهزة</b> — افتح تبويب الأجهزة واضغط «إضافة جهاز»، أو استخدم «فحص الشبكة» لاكتشاف كل ما يستجيب على شبكتك المحلية.<br><b>2. أدخل بيانات الاعتماد</b> — لأجهزة DVR / NVR أدخل اسم المستخدم وكلمة مرور المدير ليتمكن المراقب من قراءة حالة الأقراص والكاميرات والتسجيل.<br><b>3. راقب لوحة القيادة</b> — يتم فحص الأجهزة تلقائياً في كل فاصل زمني؛ وتظهر التنبيهات فوراً في لوحة القيادة وقائمة الجرس.<br><b>4. التكامل</b> — اربط n8n و LibreChat من الإعدادات ← التكاملات لإرسال التنبيهات إلى البريد وتيليجرام وSlack…",
+  help_alerts:"كيف تعمل التنبيهات",
+  help_alerts_body:"يُعلَّم الجهاز بأنه غير متصل بعد العدد المحدد من pings الفاشلة، ويعود متصلاً بعد pings ناجحة كافية (لمنع التنبيهات المتذبذبة). استخدام الأقراص وقنوات الكاميرات المفقودة والتسجيل المتوقف ترفع تنبيهات تحذير أو حرجة حسب العتبات في الإعدادات. يُرسل كل تنبيه إلى webhook الخاص بـ n8n (إن كان مفعلاً) ويُحفظ في سجل الأحداث مع فلاتر وتصدير.",
+  help_roles:"الأدوار والصلاحيات",
+  help_roles_body:"<b>المدير</b> — تحكم كامل: إدارة الأجهزة، تشغيل الفحص، تعديل الإعدادات، إدارة المستخدمين، تنزيل النسخ الاحتياطية، قراءة سجل النشاط.<br><b>المستخدم</b> — عرض فقط: لوحة القيادة وتفاصيل الأجهزة وسجل الأحداث. يمكن للمستخدم دائماً تغيير كلمة مروره وتفضيلاته من الملف الشخصي. لا يمكن حذف المدير الأخير، وبعد 5 محاولات دخول فاشلة يُقفل الحساب مؤقتاً.",
+  help_backup:"النسخ الاحتياطي والاستعادة",
+  help_backup_body:"نزّل نسخة احتياطية كاملة (الإعدادات ← النسخ الاحتياطي والاستعادة) للحصول على ملف JSON واحد يحتوي على الإعدادات والأجهزة والمستخدمين والسجل وبيانات الاعتماد. استعده على أي نسخة أخرى برفع نفس الملف — تُستبدل جميع البيانات الحالية. خذ نسخة احتياطية قبل ترحيل الخادم أو الترقية.",
+  help_integrations:"n8n و LibreChat",
+  help_integrations_body:"<b>الصادر (التنبيهات)</b> — فعّل webhook الخاص بـ n8n في الإعدادات ← الإشعارات؛ يُرسل كل تنبيه بصيغة JSON عبر POST مع severity و message و summary ليمرر سير العمل الخاص بك إلى البريد أو تيليجرام أو Slack…<br><b>الوارد (الاستعلامات)</b> — استدعِ /api/external/status أو /api/external/events مع ترويسة X-API-Key المعروضة في الإعدادات. لـ LibreChat أضف Agent Action يشير إلى /api/external/openapi.json واسأل مثل «ما الأجهزة غير المتصلة؟».",
+  faq_not_supported:"لماذا تظهر بعض القيم «غير مدعوم»؟",
+  faq_not_supported_body:"يعرض المراقب القيم الحقيقية فقط المقروءة من واجهات برمجة الأجهزة (ISAPI و CGI و ONVIF). إذا لم توفر كاميرا أو مسجل قيمة ما — مثل درجة الحرارة على DVR قديم — تُعرض بصدق كـ «غير مدعوم» بدلاً من رقم وهمي.",
+  faq_interval:"أي فاصل ping أختار؟",
+  faq_interval_body:"60 ثانية افتراضي جيد لمعظم الشبكات؛ 10–30 ثانية للبنية التحتية الحرجة و300 ثانية للأساطيل الكبيرة. تعمل فحوصات DVR/NVR التفصيلية (الأقراص والكاميرات) بتكرار أقل (300 ث افتراضياً) لتقليل الحمل على المسجلات.",
+  faq_offline:"جهازي يظهر غير متصل لكنه يعمل — لماذا؟",
+  faq_offline_body:"بعض الأجهزة تحجب ICMP ping. إذا نجحت فحوصات TCP (المنافذ 80 و554 و8000…) تظهر الحالة «متصل (ICMP محجوب، TCP سليم)». إذا كان غير متصل فعلاً فتحقق من عنوان IP و VLAN وقواعد الجدار الناري.",
+  help_support:"الدعم",
+  help_support_body:"إذا لم يعمل شيء كما هو متوقع: راجع سجل النشاط لمعرفة التغييرات الأخيرة، وسجل الأحداث لرسائل الخطأ الدقيقة، وسجل تنفيذ n8n لتسليم webhook. ثم تواصل مع مديرك مع الإدخالات ذات الصلة.",
+},
+};
+let LANG = localStorage.getItem("nmc_lang") || "en";
+function t(key, arg) {
+  const v = (I18N[LANG] && I18N[LANG][key]) ?? I18N.en[key] ?? key;
+  return typeof v === "function" ? v(arg) : v;
+}
+function applyStaticI18n() {
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+}
+function setLanguage(lang, save) {
+  LANG = lang;
+  localStorage.setItem("nmc_lang", lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+  applyStaticI18n();
+  buildTabMeta();
+  const meta = TAB_META[tab] || ["", ""];
+  document.getElementById("pagetitle-h").textContent = meta[0];
+  document.getElementById("pagetitle-p").textContent = meta[1];
+  document.getElementById("langsel").value = lang;
+  const pf = document.getElementById("pf_lang"); if (pf) pf.value = lang;
+  if (STATUS) { renderCards(); renderQuickActions(); renderDeviceTable(); renderAlerts(); renderMgrTable(); }
+  if (tab === "events") loadEvents();
+  if (tab === "activity") loadActivity();
+  if (tab === "help") renderHelp();
+  if (save && ME) savePrefs({ language: lang });
+}
+function fmtAgo(ts) {
+  if (!ts) return "-";
+  const d = Math.max(0, (Date.now() - ts) / 1000);
+  if (d < 90) return t("ago_s", Math.round(d));
+  if (d < 5400) return t("ago_m", Math.round(d / 60));
+  if (d < 172800) return t("ago_h", Math.round(d / 3600));
+  return t("ago_d", Math.round(d / 86400));
+}
+
+/* ================= theme ================= */
+const mq = window.matchMedia("(prefers-color-scheme: light)");
+let THEME = localStorage.getItem("nmc_theme") || "system";
+function applyTheme() {
+  const resolved = THEME === "system" ? (mq.matches ? "light" : "dark") : THEME;
+  document.documentElement.dataset.theme = resolved;
+  const pf = document.getElementById("pf_theme"); if (pf) pf.value = THEME;
+}
+mq.addEventListener("change", () => { if (THEME === "system") applyTheme(); });
+function setTheme(v, save) {
+  THEME = v;
+  localStorage.setItem("nmc_theme", v);
+  applyTheme();
+  if (save && ME) savePrefs({ theme: v });
+}
+
+/* ================= core ================= */
 let STATUS = null;
 let ME = null;
 let EDITING = null;
@@ -675,33 +1318,30 @@ let DETAIL_ID = null;
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtTime = ts => ts ? new Date(ts).toLocaleString() : "-";
-const fmtAgo = ts => {
-  if (!ts) return "-";
-  const d = Math.max(0, (Date.now() - ts) / 1000);
-  if (d < 90) return Math.round(d) + "s ago";
-  if (d < 5400) return Math.round(d / 60) + " min ago";
-  if (d < 172800) return Math.round(d / 3600) + " h ago";
-  return Math.round(d / 86400) + " d ago";
-};
+const fmtTime = ts => ts ? new Date(ts).toLocaleString(LANG === "ar" ? "ar" : LANG) : "-";
 const isAdmin = () => ME && ME.role === "admin";
 const ico = (name, cls) => '<svg class="' + (cls || "") + '"><use href="#i-' + name + '"/></svg>';
+const ico3d = (g, name, cls) => '<span class="ico3d ' + g + (cls ? " " + cls : "") + '"><svg><use href="#i-' + name + '"/></svg></span>';
 
-const TAB_META = {
-  dash: ["Dashboard", "Live overview of your infrastructure"],
-  devices: ["Devices", "Add, edit and manage everything you monitor"],
-  events: ["Events & History", "Full alert timeline with filters and CSV export"],
-  users: ["Users", "Accounts and roles — admin manages, user observes"],
-  settings: ["Settings", "Monitoring thresholds, notifications and integrations"],
-};
+const TAB_META = {}; // filled after i18n, refreshed per language
+function buildTabMeta() {
+  TAB_META.dash = [t("nav_dashboard"), t("sub_dashboard")];
+  TAB_META.devices = [t("nav_devices"), t("sub_devices")];
+  TAB_META.events = [t("nav_events"), t("sub_events")];
+  TAB_META.users = [t("nav_users"), t("sub_users")];
+  TAB_META.activity = [t("nav_activity"), t("sub_activity")];
+  TAB_META.settings = [t("nav_settings"), t("sub_settings")];
+  TAB_META.profile = [t("nav_profile"), t("sub_profile")];
+  TAB_META.help = [t("nav_help"), t("sub_help")];
+}
 
 function toast(msg, cls) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.className = "toast " + (cls || "");
-  t.style.display = "block";
-  clearTimeout(t._h);
-  t._h = setTimeout(() => t.style.display = "none", 4000);
+  const t2 = document.getElementById("toast");
+  t2.textContent = msg;
+  t2.className = "toast " + (cls || "");
+  t2.style.display = "block";
+  clearTimeout(t2._h);
+  t2._h = setTimeout(() => t2.style.display = "none", 4000);
 }
 
 async function api(url, opts = {}) {
@@ -736,25 +1376,38 @@ async function doLogout() {
   showLogin();
 }
 
+async function savePrefs(patch) {
+  try {
+    const r = await api("/api/me/prefs", {method: "PUT", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(patch)});
+    if (ME) { ME.prefs = { ...ME.prefs, ...r.prefs }; ME.display_name = r.display_name; }
+    toast(t("t_prefs_saved"), "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+
 async function boot() {
   try { ME = await api("/api/me"); } catch { return; }
   document.getElementById("login").style.display = "none";
   document.getElementById("app").style.display = "block";
-  document.getElementById("avatar").textContent = (ME.username[0] || "?").toUpperCase();
+  // apply server-saved preferences (they win over localStorage defaults)
+  if (ME.prefs) {
+    if (ME.prefs.language && ME.prefs.language !== LANG) { LANG = ME.prefs.language; localStorage.setItem("nmc_lang", LANG); }
+    if (ME.prefs.theme) { THEME = ME.prefs.theme; localStorage.setItem("nmc_theme", THEME); }
+  }
+  setLanguage(LANG, false);
+  applyTheme();
+  document.getElementById("avatar").textContent = (ME.display_name || ME.username || "?")[0].toUpperCase();
   document.getElementById("whoami").innerHTML =
-    "<b>" + esc(ME.username) + "</b><span>" +
-    (isAdmin() ? '<span style="color:#c4b5fd">admin</span>' : '<span style="color:#34d399">user</span>') + "</span>";
-  document.getElementById("nav-users").style.display = isAdmin() ? "" : "none";
-  document.getElementById("nav-settings").style.display = isAdmin() ? "" : "none";
-  document.getElementById("nav-admin-label").style.display = isAdmin() ? "" : "none";
-  document.getElementById("btn-adddev").style.display = isAdmin() ? "" : "none";
-  document.getElementById("btn-scan").style.display = isAdmin() ? "" : "none";
-  document.getElementById("th-actions").style.display = isAdmin() ? "" : "none";
-  document.getElementById("btn-clearev").style.display = isAdmin() ? "" : "none";
-  document.getElementById("btn-checknow").style.display = isAdmin() ? "" : "none";
-  if (isAdmin() && tab === "settings") loadSettings();
-  if (isAdmin() && tab === "users") loadUsers();
+    "<b>" + esc(ME.display_name || ME.username) + "</b><span>" +
+    (isAdmin() ? esc(t("role_admin")) : esc(t("role_user"))) + "</span>";
+  document.getElementById("pf_username").textContent = ME.username;
+  document.getElementById("pf_role").innerHTML = '<span class="chip ' + (isAdmin() ? "violet" : "green") + '">' + esc(isAdmin() ? t("role_admin") : t("role_user")) + "</span>";
+  document.getElementById("pf_display").value = ME.display_name || ME.username;
+  ["nav-users","nav-activity","nav-settings"].forEach(id => document.getElementById(id).style.display = isAdmin() ? "" : "none");
+  ["btn-adddev","btn-scan","th-actions","btn-clearev","btn-checknow"].forEach(id => document.getElementById(id).style.display = isAdmin() ? "" : "none");
+  const bp = document.getElementById("backuppanel"); if (bp) bp.style.display = isAdmin() ? "" : "none";
   refreshStatus();
+  loadNotifications();
 }
 
 // ------------------------------------------------------------------ tabs
@@ -762,24 +1415,22 @@ let tab = "dash";
 document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   document.querySelectorAll(".nav-item").forEach(x => x.classList.toggle("active", x === b));
-  ["dash","devices","events","users","settings"].forEach(t => {
-    const el = document.getElementById("tab-" + t);
-    if (el) el.style.display = (t === tab ? "" : "none");
+  ["dash","devices","events","users","activity","settings","profile","help"].forEach(x => {
+    const el = document.getElementById("tab-" + x);
+    if (el) el.style.display = (x === tab ? "" : "none");
   });
-  const meta = TAB_META[tab] || [tab, ""];
+  buildTabMeta();
+  const meta = TAB_META[tab] || ["", ""];
   document.getElementById("pagetitle-h").textContent = meta[0];
   document.getElementById("pagetitle-p").textContent = meta[1];
   toggleSidebar(false);
-  // re-trigger entrance animation
   const sec = document.getElementById("tab-" + tab);
-  if (sec) {
-    sec.classList.remove("anim");
-    void sec.offsetWidth;
-    sec.classList.add("anim");
-  }
+  if (sec) { sec.classList.remove("anim"); void sec.offsetWidth; sec.classList.add("anim"); }
   if (tab === "events") loadEvents();
+  if (tab === "activity" && isAdmin()) loadActivity();
   if (tab === "settings" && isAdmin()) loadSettings();
   if (tab === "users" && isAdmin()) loadUsers();
+  if (tab === "help") renderHelp();
 });
 
 function toggleSidebar(force) {
@@ -790,28 +1441,73 @@ function toggleSidebar(force) {
   sc.classList.toggle("show", open);
 }
 
+// ------------------------------------------------------------------ notifications
+async function loadNotifications() {
+  try {
+    const d = await api("/api/notifications");
+    const badge = document.getElementById("bellbadge");
+    if (d.unread > 0) { badge.textContent = d.unread > 99 ? "99+" : d.unread; badge.classList.add("show"); }
+    else badge.classList.remove("show");
+    document.getElementById("notifbody").innerHTML = (d.notifications || []).length
+      ? d.notifications.slice(0, 30).map(e => `
+        <div class="notif ${e.ts > d.seen_ts && e.severity !== "info" ? "unread" : ""}" onclick="goEvent()">
+          <span class="chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}" style="flex:none">${esc(t("sev_" + e.severity) || e.severity)}</span>
+          <span class="msg">${esc(e.message)}<br><span class="muted" style="font-size:10.5px">${fmtAgo(e.ts)}</span></span>
+        </div>`).join("")
+      : '<div class="empty">' + esc(t("notif_empty")) + "</div>";
+  } catch {}
+}
+async function markAllSeen(e) {
+  if (e) e.stopPropagation();
+  try {
+    await api("/api/notifications/seen", {method: "POST"});
+    loadNotifications();
+  } catch {}
+}
+function goEvent() {
+  document.getElementById("notifpop").classList.remove("open");
+  document.querySelector('.nav-item[data-tab="events"]').click();
+}
+function toggleNotifPop(e) {
+  e.stopPropagation();
+  const pop = document.getElementById("notifpop");
+  pop.classList.toggle("open");
+  if (pop.classList.contains("open")) loadNotifications();
+}
+document.addEventListener("click", e => {
+  const pop = document.getElementById("notifpop");
+  if (pop.classList.contains("open") && !pop.contains(e.target) && e.target.id !== "bellbtn") pop.classList.remove("open");
+});
+
 // ------------------------------------------------------------------ status
 async function refreshStatus() {
   if (!ME) return;
   try {
     STATUS = await api("/api/status");
     renderCards();
+    renderQuickActions();
     renderDeviceTable();
     renderAlerts();
     renderMgrTable();
-    document.getElementById("livecheck").textContent = "updated " + new Date().toLocaleTimeString();
+    document.getElementById("livecheck").textContent = t("last_check") + " · " + new Date().toLocaleTimeString(LANG);
     document.getElementById("livepill").classList.remove("err");
     const s = STATUS.summary;
     const evBadge = document.getElementById("navcnt-events");
-    if (s.active_warnings > 0) {
-      evBadge.style.display = ""; evBadge.textContent = s.active_warnings;
-    } else evBadge.style.display = "none";
+    if (s.active_warnings > 0) { evBadge.style.display = ""; evBadge.textContent = s.active_warnings; }
+    else evBadge.style.display = "none";
+    loadNotifications();
   } catch (e) {
     document.getElementById("livepill").classList.add("err");
-    document.getElementById("livecheck").textContent = "server unreachable";
+    document.getElementById("livecheck").textContent = t("scan_err");
   }
 }
 
+function statusLabel(s) {
+  if (s === "offline") return t("st_offline");
+  if (String(s).startsWith("online")) return t("st_online") + String(s).slice(6);
+  if (s === "pending") return t("st_pending");
+  return s;
+}
 function levelDot(status) {
   let cls = "";
   if (String(status).startsWith("online")) cls = "green";
@@ -823,12 +1519,12 @@ function levelDot(status) {
 function hddChip(d) {
   if (!d || (d.type !== "nvr" && d.type !== "dvr")) return "";
   const h = d.hdd;
-  if (!h || !h.state || h.state === "unknown") return '<span class="chip gray">HDD n/a</span>';
-  if (h.state === "critical") return '<span class="chip red">HDD critical</span>';
-  if (h.state === "warning") return '<span class="chip orange">HDD warning</span>';
+  if (!h || !h.state || h.state === "unknown") return '<span class="chip gray">' + t("hdd_na") + "</span>";
+  if (h.state === "critical") return '<span class="chip red">' + t("hdd_crit") + "</span>";
+  if (h.state === "warning") return '<span class="chip orange">' + t("hdd_warn") + "</span>";
   const pct = (h.disks || []).filter(x => x.used_pct != null);
   if (pct.length) return '<span class="chip green">HDD ' + pct.map(x => Math.round(x.used_pct) + "%").join(", ") + "</span>";
-  return '<span class="chip green">HDD ok</span>';
+  return '<span class="chip green">' + t("hdd_ok") + "</span>";
 }
 function camChip(d) {
   if (!d || (d.type !== "nvr" && d.type !== "dvr") || !d.cameras) return "";
@@ -841,7 +1537,7 @@ function camChip(d) {
 function recChip(d) {
   if (!d || (d.type !== "nvr" && d.type !== "dvr") || !d.recording) return "";
   const r = d.recording;
-  if (r.recording_channels == null) return '<span class="chip gray">REC n/a</span>';
+  if (r.recording_channels == null) return '<span class="chip gray">' + t("rec_na") + "</span>";
   return (r.recording_channels > 0
     ? '<span class="chip green">REC ' + r.recording_channels + "/" + r.total_channels + "</span>"
     : '<span class="chip orange">REC 0/' + r.total_channels + "</span>");
@@ -849,33 +1545,46 @@ function recChip(d) {
 
 function renderCards() {
   const s = STATUS.summary, h = s.hdd;
-  const hddState = h.critical ? ["c-red", "FAIL"] : h.warning ? ["c-orange", "WARN"] : ["c-green", "OK"];
+  const hddState = h.critical ? ["g-red", "red", "FAIL"] : h.warning ? ["g-orange", "orange", "WARN"] : ["g-green", "green", "OK"];
   document.getElementById("cards").innerHTML = `
-    <div class="card c-blue anim anim-1"><div class="ic"><svg><use href="#i-server"/></svg></div>
-      <div class="lbl">Total devices</div><div class="num">${s.total_devices}</div>
-      <div class="hint">${s.dvr_total} DVR / NVR</div></div>
-    <div class="card c-green anim anim-2"><div class="ic"><svg><use href="#i-check"/></svg></div>
-      <div class="lbl">Online</div><div class="num">${s.online}</div>
-      <div class="hint">responding to probes</div></div>
-    <div class="card c-red anim anim-3"><div class="ic"><svg><use href="#i-x"/></svg></div>
-      <div class="lbl">Offline</div><div class="num">${s.offline}</div>
-      <div class="hint">no reply from probes</div></div>
-    <div class="card c-orange anim anim-4"><div class="ic"><svg><use href="#i-alert"/></svg></div>
-      <div class="lbl">Active warnings</div><div class="num">${s.active_warnings}</div>
-      <div class="hint">${s.critical_active} critical</div></div>
-    <div class="card ${hddState[0]} anim anim-5"><div class="ic"><svg><use href="#i-hdd"/></svg></div>
-      <div class="lbl">HDD health</div><div class="num">${hddState[1]}</div>
+    <div class="card anim anim-1">${ico3d("g-blue", "server")}<div class="lbl">${t("c_total")}</div>
+      <div class="num blue">${s.total_devices}</div><div class="hint">${t("c_total_h", s)}</div></div>
+    <div class="card anim anim-2">${ico3d("g-green", "check")}<div class="lbl">${t("c_online")}</div>
+      <div class="num green">${s.online}</div><div class="hint">${t("c_online_h")}</div></div>
+    <div class="card anim anim-3">${ico3d("g-red", "x")}<div class="lbl">${t("c_offline")}</div>
+      <div class="num red">${s.offline}</div><div class="hint">${t("c_offline_h")}</div></div>
+    <div class="card anim anim-4">${ico3d("g-orange", "alert")}<div class="lbl">${t("c_warnings")}</div>
+      <div class="num orange">${s.active_warnings}</div><div class="hint">${t("c_warnings_h", s)}</div></div>
+    <div class="card anim anim-5">${ico3d(hddState[0], "hdd")}<div class="lbl">${t("c_hdd")}</div>
+      <div class="num ${hddState[1]}">${hddState[2]}</div>
       <div class="hddline">ok <b>${h.ok}</b> · warn <b>${h.warning}</b> · fail <b>${h.critical}</b> · n/a <b>${h.unsupported + h.unknown}</b></div></div>
-    <div class="card c-violet anim anim-6"><div class="ic"><svg><use href="#i-activity"/></svg></div>
-      <div class="lbl">Devices alerting</div><div class="num">${s.devices_alerting}</div>
-      <div class="hint">with at least one active alert</div></div>`;
+    <div class="card anim anim-6">${ico3d("g-violet", "activity")}<div class="lbl">${t("c_alerting")}</div>
+      <div class="num" style="color:var(--accent)">${s.devices_alerting}</div><div class="hint">${t("c_alerting_h")}</div></div>`;
 }
+
+function renderQuickActions() {
+  const admin = isAdmin();
+  document.getElementById("qarow").innerHTML = `
+    ${admin ? `<button class="qa anim anim-1" onclick="checkAllDevices()">${ico3d("g-green sm", "refresh")}
+      <span class="t"><b>${t("qa_checkall")}</b><span>${t("qa_checkall_s")}</span></span></button>
+    <button class="qa anim anim-2" onclick="openAddModal()">${ico3d("g-indigo sm", "plus")}
+      <span class="t"><b>${t("qa_add")}</b><span>${t("sub_devices")}</span></span></button>
+    <button class="qa anim anim-3" onclick="openScanModal()">${ico3d("g-violet sm", "scan")}
+      <span class="t"><b>${t("qa_scan")}</b><span>${t("scan_sub").slice(0, 60)}…</span></span></button>` : ""}
+    <button class="qa anim anim-4" onclick="exportData('devices','pdf')">${ico3d("g-blue sm", "file")}
+      <span class="t"><b>PDF / Excel / CSV</b><span>${t("qa_export_s")}</span></span></button>
+    <button class="qa anim anim-5" onclick="openAbout()">${ico3d("g-slate sm", "info")}
+      <span class="t"><b>${t("about_title")}</b><span>v3.0.0</span></span></button>
+    <button class="qa anim anim-6" onclick="gotoHelp()">${ico3d("g-orange sm", "book")}
+      <span class="t"><b>${t("qa_help")}</b><span>${t("qa_help_s")}</span></span></button>`;
+}
+function gotoHelp() { document.querySelector('.nav-item[data-tab="help"]').click(); }
 
 function renderDeviceTable() {
   document.getElementById("devrows").innerHTML = STATUS.devices.map(d => {
     const loc = esc([d.location, d.client].filter(Boolean).join(" / "));
     return `<tr class="clickable" onclick="openDetail('${d.id}')">
-      <td>${levelDot(d.status)} ${esc(d.status)}</td>
+      <td>${levelDot(d.status)} ${esc(statusLabel(d.status))}</td>
       <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
       <td><span class="chip blue">${esc(d.type)}</span></td>
       <td>${d.latency_ms != null ? d.latency_ms + " ms" : '<span class="muted">—</span>'}</td>
@@ -883,7 +1592,7 @@ function renderDeviceTable() {
       <td class="muted">${loc || "—"}</td>
       <td>${hddChip(d)} ${camChip(d)} ${recChip(d)}</td>
     </tr>`;
-  }).join("") || '<tr><td colspan="8" class="empty" style="border:none">No devices yet — add your first one in the Devices tab</td></tr>';
+  }).join("") || '<tr><td colspan="8" class="empty" style="border:none">' + t("no_devices") + "</td></tr>";
 }
 
 function renderAlerts() {
@@ -891,11 +1600,11 @@ function renderAlerts() {
   document.getElementById("alerts").innerHTML = list.length ? list.map(a => `
     <div class="alertitem ${a.severity}">
       <div class="ahead">
-        <span class="chip ${a.severity === "critical" ? "red" : "orange"}">${esc(a.severity)}</span>
+        <span class="chip ${a.severity === "critical" ? "red" : "orange"}">${esc(t("sev_" + a.severity) || a.severity)}</span>
         <span class="muted" style="font-size:11px">${fmtAgo(a.since)}</span>
       </div>
       <div class="msg">${esc(a.message)}</div>
-    </div>`).join("") : '<div class="empty">No active alerts — everything is calm</div>';
+    </div>`).join("") : '<div class="empty">' + t("no_alerts") + "</div>";
 }
 
 function renderMgrTable() {
@@ -904,16 +1613,23 @@ function renderMgrTable() {
     <tr>
       <td><b>${esc(d.name)}</b></td><td>${esc(d.ip)}</td>
       <td><span class="chip blue">${esc(d.type)}</span></td>
-      <td><span class="chip violet">${esc(d.brand || "auto")}</span>${d.detected_brand ? ' <span class="muted" style="font-size:11px">→ ' + esc(d.detected_brand) + "</span>" : ""}</td>
+      <td><span class="chip violet">${esc(d.brand || "auto")}</span></td>
       <td>${esc(d.location || "—")}</td><td>${esc(d.client || "—")}</td>
       <td>${d.interval ? d.interval + "s" : '<span class="muted">default</span>'}</td>
-      <td>${levelDot(d.status)} ${esc(d.status)}</td>
+      <td>${levelDot(d.status)} ${esc(statusLabel(d.status))}</td>
       <td>${admin ? `
         <button class="btn small secondary" title="Check now" onclick="checkNow('${d.id}')">${ico("refresh")}Check</button>
         <button class="btn small secondary" title="Edit" onclick="openEditModal('${d.id}')">${ico("edit")}Edit</button>
         <button class="btn small danger" title="Delete" onclick="delDevice('${d.id}', '${esc(d.name)}')">${ico("trash")}</button>` : '<span class="muted">—</span>'}</td>
     </tr>`).join("");
-  document.getElementById("devcount").textContent = STATUS.devices.length + " device(s)";
+  document.getElementById("devcount").textContent = t("devices_n", STATUS.devices.length);
+}
+
+async function checkAllDevices() {
+  try {
+    await api("/api/devices/check-all", {method: "POST"});
+    toast(t("t_check_requested"), "ok");
+  } catch (e) { toast(e.message, "err"); }
 }
 
 // ------------------------------------------------------------------ detail
@@ -924,21 +1640,21 @@ async function openDetail(id) {
     const st = STATUS.devices.find(x => x.id === id) || {};
     const info = st.info || {}, stats = d.stats || {};
     let html = `<div class="kv">
-      <div class="k">Status</div><div>${levelDot(st.status)} ${esc(st.status)}</div>
-      <div class="k">IP address</div><div><code>${esc(st.ip)}</code></div>
-      <div class="k">Type / brand</div><div>${esc(st.type)} / ${esc(st.brand || "auto")}${st.detected_brand ? " (detected: " + esc(st.detected_brand) + ")" : ""}</div>
-      ${info.model ? '<div class="k">Model</div><div>' + esc(info.model) + "</div>" : ""}
-      ${info.serial ? '<div class="k">Serial</div><div>' + esc(info.serial) + "</div>" : ""}
-      ${info.firmware ? '<div class="k">Firmware</div><div>' + esc(info.firmware) + "</div>" : ""}
-      <div class="k">Location / client</div><div>${esc([st.location, st.client].filter(Boolean).join(" / ") || "—")}</div>
-      <div class="k">Last check</div><div>${fmtTime(st.last_check)}</div>
-      <div class="k">Latency / loss</div><div>${st.latency_ms != null ? st.latency_ms + " ms" : "—"} / ${st.loss_pct != null ? st.loss_pct + "%" : "—"}</div>
-      <div class="k">Uptime (24h)</div><div>${stats.uptime_pct != null ? stats.uptime_pct + "% across " + stats.samples + " checks" : "no data yet"}</div>
-      ${st.temperature ? '<div class="k">Temperature</div><div><span class="chip green">' + st.temperature.value_c + " °C</span></div>" : ""}
+      <div class="k">${t("th_status")}</div><div>${levelDot(st.status)} ${esc(statusLabel(st.status))}</div>
+      <div class="k">IP</div><div><code>${esc(st.ip)}</code></div>
+      <div class="k">${t("type_brand")}</div><div>${esc(st.type)} / ${esc(st.brand || "auto")}${st.detected_brand ? " (" + t("detected") + ": " + esc(st.detected_brand) + ")" : ""}</div>
+      ${info.model ? '<div class="k">' + t("model") + '</div><div>' + esc(info.model) + "</div>" : ""}
+      ${info.serial ? '<div class="k">' + t("serial") + '</div><div>' + esc(info.serial) + "</div>" : ""}
+      ${info.firmware ? '<div class="k">' + t("firmware") + '</div><div>' + esc(info.firmware) + "</div>" : ""}
+      <div class="k">${t("loc_client")}</div><div>${esc([st.location, st.client].filter(Boolean).join(" / ") || "—")}</div>
+      <div class="k">${t("last_check")}</div><div>${fmtTime(st.last_check)}</div>
+      <div class="k">${t("latency_loss")}</div><div>${st.latency_ms != null ? st.latency_ms + " ms" : "—"} / ${st.loss_pct != null ? st.loss_pct + "%" : "—"}</div>
+      <div class="k">${t("uptime24")}</div><div>${stats.uptime_pct != null ? stats.uptime_pct + "% (" + stats.samples + ")" : t("no_data")}</div>
+      ${st.temperature ? '<div class="k">' + t("temperature") + '</div><div><span class="chip green">' + st.temperature.value_c + " °C</span></div>" : ""}
     </div>`;
     if (st.hdd && st.hdd.disks && st.hdd.disks.length) {
-      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("hdd")}HDD status</h2><div class="tblwrap"><table>
-        <thead><tr><th>HDD</th><th>Status</th><th>Capacity</th><th>Free</th><th>Used</th></tr></thead><tbody>` +
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("hdd")}${t("hdd_status")}</h2><div class="tblwrap"><table>
+        <thead><tr><th>HDD</th><th>${t("th_status")}</th><th>GB</th><th>${t("c_offline") === "Offline" ? "Free" : "Free"}</th><th>%</th></tr></thead><tbody>` +
         st.hdd.disks.map(x => `<tr>
           <td>${esc(x.name)}</td>
           <td><span class="chip ${x.level === "ok" ? "green" : x.level === "warning" ? "orange" : x.level === "critical" ? "red" : "gray"}">${esc(x.status)}</span></td>
@@ -948,29 +1664,29 @@ async function openDetail(id) {
         </tr>`).join("") + "</tbody></table></div>";
     }
     if (st.cameras && st.cameras.channels && st.cameras.channels.length) {
-      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("cam")}Camera channels</h2><div class="tblwrap"><table>
-        <thead><tr><th>#</th><th>Name</th><th>Status</th></tr></thead><tbody>` +
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("cam")}${t("cam_channels")}</h2><div class="tblwrap"><table>
+        <thead><tr><th>#</th><th>${t("th_name")}</th><th>${t("th_status")}</th></tr></thead><tbody>` +
         st.cameras.channels.map(c => `<tr>
           <td>${esc(c.id)}</td><td>${esc(c.name || "—")}</td>
           <td><span class="chip ${c.level === "ok" ? "green" : c.level === "critical" ? "red" : "gray"}">${esc(c.status)}</span></td>
         </tr>`).join("") + "</tbody></table></div>";
     }
     if (st.recording && st.recording.total_channels != null) {
-      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("zap")}Recording</h2>
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("zap")}${t("recording")}</h2>
         <div class="chip ${st.recording.recording_channels > 0 ? "green" : "orange"}" style="font-size:12px;padding:6px 14px">
-        recording on ${st.recording.recording_channels} of ${st.recording.total_channels} channel(s)</div>`;
+        ${t("rec_on", {r: st.recording.recording_channels, t: st.recording.total_channels})}</div>`;
     }
     const uns = st.unsupported || {};
     if (Object.keys(uns).length) {
-      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("info")}Not supported by this device / API</h2>` +
-        Object.entries(uns).map(([k, v]) => `<div class="capline">${ico("info")}<span><b>${esc(k)}</b> — not available: ${esc(v)}</span></div>`).join("");
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("info")}${t("not_supported")}</h2>` +
+        Object.entries(uns).map(([k, v]) => `<div class="capline">${ico("info")}<span><b>${esc(k)}</b> — ${esc(v)}</span></div>`).join("");
     }
     const alerts = (STATUS.summary.alerts || []).filter(a => a.device_id === id);
     if (alerts.length) {
-      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("bell")}Active alerts</h2>` + alerts.map(a =>
-        `<div class="alertitem ${a.severity}"><span class="msg">${esc(a.message)}</span></div>`).join("");
+      html += `<h2 style="margin:20px 0 12px;font-size:13.5px;display:flex;align-items:center;gap:8px">${ico("bell")}${t("active_alerts")}</h2>` + alerts.map(a =>
+        `<div class="alertitem ${a.severity}"><div class="msg">${esc(a.message)}</div></div>`).join("");
     }
-    document.getElementById("detailtitle").textContent = st.name + " — details";
+    document.getElementById("detailtitle").innerHTML = ico3d("g-blue sm", "server") + "<span>" + esc(st.name) + "</span>";
     document.getElementById("detailbody").innerHTML = html;
     document.getElementById("detailmodal").classList.add("open");
   } catch (e) { toast(e.message, "err"); }
@@ -979,7 +1695,7 @@ async function openDetail(id) {
 // ------------------------------------------------------------------ devices
 function openAddModal() {
   EDITING = null;
-  document.getElementById("devmodaltitle").textContent = "Add device";
+  document.getElementById("devmodaltitle").textContent = t("qa_add");
   ["d_name","d_ip","d_loc","d_client","d_interval","d_dvrint","d_tcpports","d_user","d_pass","d_httpport"].forEach(i => document.getElementById(i).value = "");
   document.getElementById("d_type").value = "generic";
   document.getElementById("d_brand").value = "auto";
@@ -990,7 +1706,7 @@ function openEditModal(id) {
   const d = STATUS.devices.find(x => x.id === id);
   if (!d) return;
   EDITING = id;
-  document.getElementById("devmodaltitle").textContent = "Edit device: " + d.name;
+  document.getElementById("devmodaltitle").textContent = d.name;
   document.getElementById("d_name").value = d.name || "";
   document.getElementById("d_ip").value = d.ip || "";
   document.getElementById("d_type").value = d.type || "generic";
@@ -1027,15 +1743,15 @@ async function saveDevice() {
     if (EDITING) await api("/api/devices/" + EDITING, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     else await api("/api/devices", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     closeModal("devmodal");
-    toast("Device saved", "ok");
+    toast(t("t_device_saved"), "ok");
     refreshStatus();
   } catch (e) { toast(e.message, "err"); }
 }
 async function delDevice(id, name) {
-  if (!confirm("Remove device '" + name + "'?")) return;
+  if (!confirm(t("c_del_device", name))) return;
   try {
     await api("/api/devices/" + id, {method: "DELETE"});
-    toast("Device removed", "ok");
+    toast(t("t_device_removed"), "ok");
     refreshStatus();
   } catch (e) { toast(e.message, "err"); }
 }
@@ -1044,19 +1760,20 @@ async function checkNow(id) {
   if (!id) return;
   try {
     await api("/api/devices/" + id + "/check", {method: "POST"});
-    toast("Immediate check requested", "ok");
+    toast(t("t_check_requested"), "ok");
   } catch (e) { toast(e.message, "err"); }
 }
 
 // ------------------------------------------------------------------ scan
 function openScanModal() {
   document.getElementById("scanmodal").classList.add("open");
+  document.getElementById("scanstatus").textContent = t("scan_idle");
   pollScan();
 }
 async function startScan() {
   try {
     document.getElementById("scanbar").style.width = "0%";
-    document.getElementById("scanstatus").textContent = "Scanning…";
+    document.getElementById("scanstatus").textContent = t("scan_running");
     await api("/api/discover", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
     pollScan();
   } catch (e) { toast(e.message, "err"); }
@@ -1067,26 +1784,26 @@ async function pollScan() {
     const st = await api("/api/discover");
     document.getElementById("scanbar").style.width = st.progress + "%";
     document.getElementById("scanstatus").textContent = st.running
-      ? "Scanning… " + st.progress + "%"
-      : (st.results.length ? "Found " + st.results.length + " device(s)" : (st.error ? "Error: " + st.error : "Idle"));
+      ? t("scan_running") + " " + st.progress + "%"
+      : (st.results.length ? t("found_n", st.results.length) : (st.error ? t("scan_err") + ": " + st.error : t("scan_idle")));
     if (st.results.length) {
       document.getElementById("scanresults").innerHTML = `<table>
-        <thead><tr><th>IP</th><th>Hostname</th><th>MAC</th><th>Latency</th><th></th></tr></thead><tbody>` +
+        <thead><tr><th>IP</th><th>${t("th_name")}</th><th>MAC</th><th>${t("th_latency")}</th><th></th></tr></thead><tbody>` +
         st.results.map(r => `<tr>
           <td><code>${esc(r.ip)}</code></td>
           <td class="muted">${esc(r.hostname || "—")}</td>
           <td class="muted">${esc(r.mac || "—")}</td>
-          <td>${r.latency_ms != null ? r.latency_ms + " ms" : (r.online ? "—" : "ARP only (no ping reply)")}</td>
-          <td><button class="btn small" onclick='prefillAdd(${JSON.stringify(r)})'>${ico("plus")}Add</button></td>
+          <td>${r.latency_ms != null ? r.latency_ms + " ms" : (r.online ? "—" : t("arp_only"))}</td>
+          <td><button class="btn small" onclick='prefillAdd(${JSON.stringify(r)})'>${ico("plus")}${t("qa_add")}</button></td>
         </tr>`).join("") + "</tbody></table>";
     } else {
-      document.getElementById("scanresults").innerHTML = '<div class="empty">No results yet</div>';
+      document.getElementById("scanresults").innerHTML = '<div class="empty">…</div>';
     }
     if (st.running || document.getElementById("scanmodal").classList.contains("open")) {
       clearTimeout(scanTimer);
       scanTimer = setTimeout(pollScan, st.running ? 1000 : 5000);
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {}
 }
 function prefillAdd(r) {
   closeModal("scanmodal");
@@ -1097,6 +1814,8 @@ function prefillAdd(r) {
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
 // ------------------------------------------------------------------ events
+const CAT_LABEL = {device_offline:"cat_offline", device_online:"cat_online", hdd:"cat_hdd", camera:"cat_camera",
+  recording:"cat_recording", dvr_unreachable:"cat_unreachable", resolved:"cat_resolved", system:"cat_system"};
 async function loadEvents() {
   const p = new URLSearchParams({
     limit: 200,
@@ -1106,22 +1825,24 @@ async function loadEvents() {
   });
   try {
     const d = await api("/api/events?" + p);
-    document.getElementById("events").innerHTML = (d.events || []).length ? d.events.map(e => `
+    LAST_EVENTS = d.events || [];
+    document.getElementById("events").innerHTML = LAST_EVENTS.length ? LAST_EVENTS.map(e => `
       <div class="evt">
         <span class="time">${fmtTime(e.ts)}</span>
         <span class="tags">
-          <span class="chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}">${esc(e.severity)}</span>
-          <span class="chip gray">${esc(e.category)}</span>
+          <span class="chip ${e.severity === "critical" ? "red" : e.severity === "warning" ? "orange" : "green"}">${esc(t("sev_" + e.severity) || e.severity)}</span>
+          <span class="chip gray">${esc(t(CAT_LABEL[e.category]) || e.category)}</span>
         </span>
         <span class="msg">${esc(e.message)}</span>
-      </div>`).join("") : '<div class="empty" style="margin:10px">No events match the filters</div>';
+      </div>`).join("") : '<div class="empty" style="margin:10px">…</div>';
   } catch (e) { toast(e.message, "err"); }
 }
+let LAST_EVENTS = [];
 async function clearEvents() {
-  if (!confirm("Delete ALL stored event history?")) return;
+  if (!confirm(t("c_clear"))) return;
   await api("/api/events/clear", {method: "POST"});
   loadEvents();
-  toast("History cleared", "ok");
+  toast(t("t_history_cleared"), "ok");
 }
 
 // ------------------------------------------------------------------ users
@@ -1130,14 +1851,14 @@ async function loadUsers() {
     const d = await api("/api/users");
     document.getElementById("userrows").innerHTML = d.users.map(u => `
       <tr>
-        <td><b>${esc(u.username)}</b>${u.mustChange ? ' <span class="chip orange">must change pw</span>' : ""}</td>
-        <td><span class="chip ${u.role === "admin" ? "violet" : "green"}">${esc(u.role)}</span></td>
+        <td><b>${esc(u.username)}</b>${u.mustChange ? ' <span class="chip orange">' + t("must_change_pw") + "</span>" : ""}</td>
+        <td><span class="chip ${u.role === "admin" ? "violet" : "green"}">${esc(u.role === "admin" ? t("role_admin") : t("role_user"))}</span></td>
         <td class="muted">${fmtTime(u.created)}</td>
         <td>
           ${ME.username !== u.username ? `
-            <button class="btn small secondary" onclick="toggleRole('${u.id}','${u.role}')">${u.role === "admin" ? "Make user" : "Make admin"}</button>
+            <button class="btn small secondary" onclick="toggleRole('${u.id}','${u.role}')">${u.role === "admin" ? t("make_user") : t("make_admin")}</button>
             <button class="btn small danger" onclick="delUser('${u.id}','${esc(u.username)}')">${ico("trash")}</button>`
-          : '<span class="muted">(you)</span>'}
+          : '<span class="muted">' + t("you") + "</span>"}
         </td>
       </tr>`).join("");
   } catch (e) { toast(e.message, "err"); }
@@ -1157,7 +1878,7 @@ async function saveUser() {
       mustChange: document.getElementById("u_mustchange").checked,
     })});
     closeModal("usermodal");
-    toast("User created", "ok");
+    toast(t("t_user_created"), "ok");
     loadUsers();
   } catch (e) { toast(e.message, "err"); }
 }
@@ -1165,15 +1886,15 @@ async function toggleRole(id, role) {
   try {
     await api("/api/users/" + id, {method: "PUT", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({role: role === "admin" ? "user" : "admin"})});
-    toast("Role updated", "ok");
+    toast(t("t_role_updated"), "ok");
     loadUsers();
   } catch (e) { toast(e.message, "err"); }
 }
 async function delUser(id, name) {
-  if (!confirm("Delete user '" + name + "'?")) return;
+  if (!confirm(t("c_del_user", name))) return;
   try {
     await api("/api/users/" + id, {method: "DELETE"});
-    toast("User deleted", "ok");
+    toast(t("t_user_deleted"), "ok");
     loadUsers();
   } catch (e) { toast(e.message, "err"); }
 }
@@ -1185,7 +1906,30 @@ async function changeMyPassword() {
     })});
     document.getElementById("pw_cur").value = "";
     document.getElementById("pw_new").value = "";
-    toast("Password changed", "ok");
+    toast(t("t_pw_changed"), "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ activity log (admin)
+let LAST_ACTIVITY = [];
+async function loadActivity() {
+  try {
+    const acts = await api("/api/activity/actions");
+    const sel = document.getElementById("act_action");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">' + t("all_actions") + "</option>" +
+      acts.actions.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+    sel.value = cur;
+    const p = new URLSearchParams({limit: 300, action: sel.value, search: document.getElementById("act_search").value});
+    const d = await api("/api/activity?" + p);
+    LAST_ACTIVITY = d.activity || [];
+    document.getElementById("actrows").innerHTML = LAST_ACTIVITY.length ? LAST_ACTIVITY.map(a => `
+      <tr>
+        <td class="muted">${fmtTime(a.ts)}</td>
+        <td><b>${esc(a.username)}</b> <span class="chip ${a.role === "admin" ? "violet" : "green"}" style="font-size:10px">${esc(a.role)}</span></td>
+        <td><span class="chip blue">${esc(a.action)}</span></td>
+        <td style="white-space:normal;max-width:420px">${esc(a.detail)}</td>
+      </tr>`).join("") : '<tr><td colspan="4" class="empty" style="border:none">' + t("act_empty") + "</td></tr>";
   } catch (e) { toast(e.message, "err"); }
 }
 
@@ -1222,7 +1966,7 @@ async function saveSettings() {
   };
   try {
     await api("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-    toast("Monitoring settings saved", "ok");
+    toast(t("t_prefs_saved"), "ok");
     refreshStatus();
   } catch (e) { toast(e.message, "err"); }
 }
@@ -1235,26 +1979,216 @@ async function saveNotify() {
   }};
   try {
     await api("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-    toast("Notification settings saved", "ok");
+    toast(t("t_prefs_saved"), "ok");
   } catch (e) { toast(e.message, "err"); }
 }
 async function testNotify() {
   try {
-    const r = await api("/api/test-notification", {method: "POST"});
-    toast("Test: " + Object.entries(r).map(([k, v]) => k + ": " + v).join(" · "), "ok");
+    await api("/api/test-notification", {method: "POST"});
+    toast(t("t_test_sent"), "ok");
   } catch (e) { toast(e.message, "err"); }
 }
 function copyApiKey() {
-  navigator.clipboard.writeText(document.getElementById("apikey").textContent).then(() => toast("API key copied", "ok"));
+  navigator.clipboard.writeText(document.getElementById("apikey").textContent).then(() => toast(t("t_apikey_copied"), "ok"));
 }
+
+// ------------------------------------------------------------------ backup & restore
+async function downloadBackup() {
+  try {
+    const r = await fetch("/api/admin/backup", {credentials: "same-origin"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = r.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1] || "nmc-backup.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(t("t_backup_done"), "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+async function restoreBackup() {
+  const f = document.getElementById("restorefile").files[0];
+  if (!f) return;
+  if (!confirm(t("c_restore"))) return;
+  try {
+    const text = await f.text();
+    const json = JSON.parse(text);
+    const r = await api("/api/admin/restore", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(json)});
+    toast(t("t_restored") + " — " + t("devices_n", r.devices), "ok");
+    refreshStatus();
+    if (isAdmin()) { loadSettings(); loadActivity(); }
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ exports (CSV / XLSX / PDF)
+function stamp() { return new Date().toISOString().slice(0, 19).replace("T", "_").replace(/:/g, "-"); }
+function downloadBlob(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function csvEsc(v) { v = String(v == null ? "" : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCSV(rows) { return "\ufeff" + rows.map(r => r.map(csvEsc).join(",")).join("\r\n"); }
+
+// minimal xlsx writer (zip with stored entries, no dependencies)
+const CRC_TABLE = (() => {
+  const tbl = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tbl[n] = c >>> 0; }
+  return tbl;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const [name, content] of files) {
+    const nb = enc.encode(name), cb = typeof content === "string" ? enc.encode(content) : content;
+    const crc = crc32(cb);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, cb.length, true); lh.setUint32(22, cb.length, true);
+    lh.setUint16(26, nb.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), nb, cb);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, cb.length, true); ch.setUint32(24, cb.length, true);
+    ch.setUint16(28, nb.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), nb);
+    offset += 30 + nb.length + cb.length;
+  }
+  const cOff = offset;
+  let cSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(8, files.length, true);
+  eocd.setUint16(10, files.length, true); eocd.setUint32(12, cSize, true);
+  eocd.setUint32(16, cOff, true);
+  const all = [...chunks, ...central, new Uint8Array(eocd.buffer)];
+  return new Blob(all, {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xmlEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function xlsxSheet(rows) {
+  let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+  rows.forEach((row, ri) => {
+    xml += '<row r="' + (ri + 1) + '">';
+    row.forEach((cell, ci) => {
+      const ref = String.fromCharCode(65 + ci) + (ri + 1);
+      if (typeof cell === "number" && isFinite(cell)) xml += `<c r="${ref}"><v>${cell}</v></c>`;
+      else xml += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(cell)}</t></is></c>`;
+    });
+    xml += "</row>";
+  });
+  return xml + "</sheetData></worksheet>";
+}
+function toXLSX(rows) {
+  const files = [
+    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ["xl/worksheets/sheet1.xml", xlsxSheet(rows)],
+  ];
+  return zipStore(files);
+}
+
+let ACT_ACTIONS = [];
+async function exportData(kind, fmt) {
+  try {
+    let rows, title;
+    if (kind === "devices") {
+      if (!STATUS) throw new Error("no data");
+      title = t("export_devices");
+      rows = [[t("th_name"), "IP", t("th_type"), t("th_brand"), t("th_location"), t("th_client"), t("th_interval"), t("th_status"), t("th_latency"), t("th_loss")]];
+      STATUS.devices.forEach(d => rows.push([d.name, d.ip, d.type, d.brand || "auto", d.location || "", d.client || "",
+        d.interval ? d.interval + "s" : "default", statusLabel(d.status), d.latency_ms ?? "", (d.loss_pct ?? "") + (d.loss_pct != null ? "%" : "")]));
+    } else if (kind === "events") {
+      if (!LAST_EVENTS.length) await loadEvents();
+      title = t("export_events");
+      rows = [["Time", "Severity", "Category", "Device", "Message"]];
+      LAST_EVENTS.forEach(e => rows.push([fmtTime(e.ts), e.severity, t(CAT_LABEL[e.category]) || e.category, e.device_name || "", e.message]));
+    } else if (kind === "activity") {
+      if (!LAST_ACTIVITY.length) await loadActivity();
+      title = t("export_activity");
+      rows = [[t("th_time"), t("th_user"), t("th_role"), t("th_action"), t("th_detail")]];
+      LAST_ACTIVITY.forEach(a => rows.push([fmtTime(a.ts), a.username, a.role, a.action, a.detail]));
+    }
+    const name = "nmc-" + kind + "-" + stamp();
+    if (fmt === "csv") downloadBlob(name + ".csv", new Blob([toCSV(rows)], {type: "text/csv;charset=utf-8"}));
+    else if (fmt === "xlsx") downloadBlob(name + ".xlsx", toXLSX(rows));
+    else printReport(title, rows);
+  } catch (e) { toast(e.message, "err"); }
+}
+
+function printReport(title, rows) {
+  const w = window.open("", "_blank", "width=920,height=1000");
+  if (!w) { toast("popup blocked", "err"); return; }
+  const dark = document.documentElement.dataset.theme === "dark";
+  const head = rows[0];
+  const body = rows.slice(1);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+  <style>
+    body{font:12px/1.5 "Segoe UI",Arial,sans-serif;color:#111827;margin:36px}
+    h1{font-size:20px;margin:0 0 2px;letter-spacing:-.02em}
+    .meta{color:#6b7280;font-size:11px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+      display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;
+      box-shadow:0 6px 14px -6px rgba(99,102,241,.6)}
+    table{border-collapse:collapse;width:100%;font-size:11px}
+    th{background:#eef1f8;text-align:left;padding:7px 9px;border-bottom:2px solid #d3d9e5;text-transform:uppercase;font-size:9.5px;letter-spacing:.05em;color:#4b5563}
+    td{padding:6px 9px;border-bottom:1px solid #e5e9f2;vertical-align:top}
+    tr:nth-child(even) td{background:#f8fafc}
+    @media print{.noprint{display:none}}
+  </style></head><body>
+  <div class="brand"><div class="logo">N</div><div><h1>${esc(t("export_title"))}</h1>
+  <div class="meta">${esc(title)} · ${esc(t("export_generated"))} ${new Date().toLocaleString()} · ${body.length} rows</div></div></div>
+  <table><thead><tr>${head.map(h => "<th>" + esc(h) + "</th>").join("")}</tr></thead>
+  <tbody>${body.map(r => "<tr>" + r.map(c => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("")}</tbody></table>
+  <p class="noprint" style="margin-top:24px"><button onclick="window.print()" style="padding:9px 20px;border:none;border-radius:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:600;cursor:pointer">Save as PDF</button></p>
+  </body></html>`);
+  w.document.close();
+}
+
+// ------------------------------------------------------------------ help
+function renderHelp() {
+  document.getElementById("helpwrap").innerHTML = [
+    ["g-green", "book", "help_getting_started", "help_getting_started_body"],
+    ["g-orange", "bell", "help_alerts", "help_alerts_body"],
+    ["g-violet", "users", "help_roles", "help_roles_body"],
+    ["g-blue", "db", "help_backup", "help_backup_body"],
+    ["g-indigo", "plug", "help_integrations", "help_integrations_body"],
+    ["g-slate", "shield", "help_support", "help_support_body"],
+    ["g-red", "info", "faq_not_supported", "faq_not_supported_body"],
+    ["g-blue", "clock", "faq_interval", "faq_interval_body"],
+    ["g-orange", "alert", "faq_offline", "faq_offline_body"],
+  ].map(([g, ic, title, body], i) => `
+    <details class="acc anim anim-${Math.min(i + 1, 6)}" ${i === 0 ? "open" : ""}>
+      <summary>${ico3d(g + " sm", ic)}<span>${t(title)}</span>${ico("plus")}</summary>
+      <div class="accbody">${t(body)}</div>
+    </details>`).join("");
+}
+
+// ------------------------------------------------------------------ about
+function openAbout() { document.getElementById("aboutmodal").classList.add("open"); }
 
 document.querySelectorAll(".modal").forEach(m => m.onclick = e => {
   if (e.target === m) m.classList.remove("open");
 });
 
-// boot: check existing session
+// boot
+applyTheme();
+setLanguage(LANG, false);
+buildTabMeta();
 boot();
 setInterval(refreshStatus, 5000);
 </script>
+
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Network & CCTV Monitor — Node.js / Docker edition (v2.0)
+# Network & CCTV Monitor — Node.js / Docker edition (v3.0)
 
 Version conteneurisée de l'application de surveillance réseau & CCTV, prête à être
 **connectée à votre n8n et à votre LibreChat**, avec rôles **Admin / User** et
@@ -164,3 +164,22 @@ préférez un proxy OpenAI-compatible (non inclus).
 | LibreChat | API externe + spec OpenAPI `/api/external/openapi.json` pour les Agent Actions |
 | Stockage | JSON persistant (`config/users/events/samples/secrets/passwords`) au lieu de SQLite |
 | Conservé | Moteur de monitoring, sondes Hikvision/Dahua/ONVIF, détection online/offline, seuils HDD 80/90 %, découverte réseau + ARP, « no fake data » |
+
+## 9. Nouveautés v3.0 (fonctionnalités professionnelles)
+
+Toutes les fonctionnalités ci-dessous sont **entièrement fonctionnelles** et testées (27 tests e2e dédiés + suite héritée).
+
+| Fonctionnalité | Détails |
+|---|---|
+| **Multilingue EN / FR / AR** | Sélecteur dans la barre supérieure et le profil ; préférence enregistrée par utilisateur (serveur) + localStorage ; l'arabe bascule toute l'interface en **RTL** (`dir="rtl"`, sidebar inversée) |
+| **Thèmes Clair / Sombre / Système** | Palette claire complète via variables CSS ; « Système » suit `prefers-color-scheme` en temps réel ; sauvegardé par compte |
+| **Tableau de bord enrichi** | Cartes de statistiques 3D, **actions rapides** (tout contrôler, ajouter, scanner, export, aide) |
+| **Centre de notifications** | Cloche avec badge non-lus (warning/critical), panneau déroulant, « tout marquer lu » (per-user `notif_seen_ts`) |
+| **Profils utilisateurs** | Nom affiché, langue, thème ; changement de mot de passe ; sauvegarde automatique via `PUT /api/me/prefs` |
+| **Exports** | **CSV** (UTF-8 BOM), **Excel .xlsx réel** (générateur ZIP/XML intégré, zéro dépendance) et **PDF** (rapport imprimable `window.print`) — pour équipements, événements et journal d'activité |
+| **Journal d'activité** | `data/activity.json` — logins, CRUD équipements/utilisateurs, réglages, sauvegardes, restauration… ; API `/api/activity` avec filtre action + recherche ; visible par admin (lecture) et tous (lecture autorisée, sans données sensibles) |
+| **Sécurité renforcée** | Verrouillage de connexion 60 s après 5 échecs (HTTP 429), scrypt, sessions HMAC 12 h, rôles ; les actions admin sont journalisées |
+| **Sauvegarde & restauration** | `GET /api/admin/backup` (JSON téléchargeable : réglages, équipements, utilisateurs, événements, échantillons, identifiants) ; `POST /api/admin/restore` remplace tout et applique immédiatement (`engine.applyConfig`) |
+| **Centre d'aide** | 9 articles dépliants (démarrage, alertes, rôles, sauvegarde, intégrations, FAQ) traduits en 3 langues |
+| **À propos** | Modal : nom, version 3.0.0, édition, composants, développeur, contact |
+| **Icônes 3D** | Tuiles SVG dégradées avec biseau lumineux, ombre portée colorée et hover animé (`.ico3d`) |
